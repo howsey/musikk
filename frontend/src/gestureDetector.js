@@ -10,6 +10,25 @@ function distance(p1, p2) {
   return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+// Thumb tuning: lower the numbers if the thumb is missed, raise them if it triggers by accident.
+const THUMB_SPREAD_ON = 0.48;     // thumb counts as out above this (lower = more sensitive)
+const THUMB_SPREAD_WEAK = 0.40;   // lower bar, but only when the thumb is also fairly straight
+const THUMB_STRAIGHT_DEG = 135;
+const THUMB_SPREAD_OFF = 0.34;    // once out, it stays out until it drops below this (stops flicker)
+const thumbWasOut = { left: false, right: false };
+
+function dist2D(p1, p2) {
+  return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+}
+
+function angle3D(a, b, c) {
+  const v1 = [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)];
+  const v2 = [c.x - b.x, c.y - b.y, (c.z || 0) - (b.z || 0)];
+  const dot = v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
+  const m = Math.hypot(...v1) * Math.hypot(...v2) || 1;
+  return Math.acos(Math.max(-1, Math.min(1, dot / m))) * 180 / Math.PI;
+}
+
 /**
  * Analyzes finger extension state for all 5 fingers.
  * Returns { thumb: boolean, index: boolean, middle: boolean, ring: boolean, pinky: boolean }
@@ -53,13 +72,17 @@ export function getFingerStates(landmarks, isRightHand) {
   const pinkyExtended = distance(wrist, pinkyTip) > distance(wrist, pinkyPip) * 1.15 &&
                         distance(pinkyMcp, pinkyTip) > distance(pinkyMcp, pinkyPip) * 1.3;
 
-  // Thumb finger
-  // Thumb extends outward away from pinky MCP base
-  const thumbTip = landmarks[4];
-  const thumbIp = landmarks[3];
-  const thumbMcp = landmarks[2];
-  const thumbExtended = distance(thumbTip, pinkyMcp) > distance(thumbIp, pinkyMcp) * 1.18 &&
-                        distance(wrist, thumbTip) > distance(wrist, thumbMcp) * 1.25;
+  // Thumb: works for palm-facing and back-of-hand views.
+  // Uses 2D distances normalized by palm size (z is noisy and flips with hand orientation),
+  // plus how straight the thumb is as a second cue.
+  const palm = dist2D(wrist, landmarks[9]) || 1;
+  const spread = dist2D(landmarks[4], indexMcp) / palm;           // tip far from index base = out
+  const straight = angle3D(landmarks[2], landmarks[3], landmarks[4]); // degrees at the IP joint
+  const side = isRightHand ? 'right' : 'left';
+  const thumbExtended = thumbWasOut[side]
+    ? spread > THUMB_SPREAD_OFF
+    : (spread > THUMB_SPREAD_ON || (spread > THUMB_SPREAD_WEAK && straight > THUMB_STRAIGHT_DEG));
+  thumbWasOut[side] = thumbExtended;
 
   return {
     thumb: thumbExtended,
@@ -90,37 +113,37 @@ export function classifyLeftHand(fingerStates) {
 
   // 1. 1 Jari Telunjuk -> C
   if (index && !thumb && !middle && !ring && !pinky) {
-    return { root: 'C', gestureName: 'Telunjuk (1 Jari)', fingersDesc: '☝️ Telunjuk' };
+    return { root: 'C', gestureName: 'Telunjuk (1 Jari)', fingersDesc: 'Telunjuk' };
   }
 
   // 2. 2 Jari (Telunjuk & Tengah) -> D
   if (index && middle && !thumb && !ring && !pinky) {
-    return { root: 'D', gestureName: 'Telunjuk + Tengah (2 Jari)', fingersDesc: '✌️ Telunjuk + Tengah' };
+    return { root: 'D', gestureName: 'Telunjuk + Tengah (2 Jari)', fingersDesc: 'Telunjuk + Tengah' };
   }
 
   // 3. 3 Jari (Telunjuk, Tengah, Manis) -> E
   if (index && middle && ring && !thumb && !pinky) {
-    return { root: 'E', gestureName: 'Telunjuk + Tengah + Manis (3 Jari)', fingersDesc: '🤟 3 Jari' };
+    return { root: 'E', gestureName: 'Telunjuk + Tengah + Manis (3 Jari)', fingersDesc: '3 Jari' };
   }
 
   // 4. 4 Jari (Telunjuk, Tengah, Manis, Kelingking) -> F
   if (index && middle && ring && pinky && !thumb) {
-    return { root: 'F', gestureName: '4 Jari (Tanpa Jempol)', fingersDesc: '🖖 4 Jari' };
+    return { root: 'F', gestureName: '4 Jari (Tanpa Jempol)', fingersDesc: '4 Jari' };
   }
 
   // 5. 5 Jari (Seluruh Jari) -> G
   if (thumb && index && middle && ring && pinky) {
-    return { root: 'G', gestureName: 'Seluruh Jari (5 Jari)', fingersDesc: '🖐️ 5 Jari Terbuka' };
+    return { root: 'G', gestureName: 'Seluruh Jari (5 Jari)', fingersDesc: '5 Jari Terbuka' };
   }
 
   // 6. 1 Jari Ibu Jari -> A
   if (thumb && !index && !middle && !ring && !pinky) {
-    return { root: 'A', gestureName: 'Ibu Jari Saja (1 Jari)', fingersDesc: '👍 Ibu Jari' };
+    return { root: 'A', gestureName: 'Ibu Jari Saja (1 Jari)', fingersDesc: 'Ibu Jari' };
   }
 
   // 7. 2 Jari (Ibu Jari & Telunjuk) -> B
   if (thumb && index && !middle && !ring && !pinky) {
-    return { root: 'B', gestureName: 'Ibu Jari + Telunjuk (2 Jari)', fingersDesc: '👆👍 Ibu Jari + Telunjuk' };
+    return { root: 'B', gestureName: 'Ibu Jari + Telunjuk (2 Jari)', fingersDesc: 'Ibu Jari + Telunjuk' };
   }
 
   // Fallback if partial fingers match count
@@ -152,27 +175,27 @@ export function classifyRightHand(fingerStates) {
 
   // 1. 1 Jari Telunjuk -> Major
   if (index && !thumb && !middle && !ring && !pinky) {
-    return { quality: 'Major', isSharp: false, gestureName: 'Major', fingersDesc: '☝️ Telunjuk' };
+    return { quality: 'Major', isSharp: false, gestureName: 'Major', fingersDesc: 'Telunjuk' };
   }
 
   // 2. 2 Jari (Telunjuk & Tengah) -> # (Sharp Root)
   if (index && middle && !thumb && !ring && !pinky) {
-    return { quality: 'Major', isSharp: true, gestureName: '# (Sharp)', fingersDesc: '✌️ Telunjuk + Tengah' };
+    return { quality: 'Major', isSharp: true, gestureName: '# (Sharp)', fingersDesc: 'Telunjuk + Tengah' };
   }
 
   // 3. 3 Jari (Telunjuk, Tengah, Manis) -> Minor
   if (index && middle && ring && !thumb && !pinky) {
-    return { quality: 'Minor', isSharp: false, gestureName: 'Minor', fingersDesc: '🤟 3 Jari' };
+    return { quality: 'Minor', isSharp: false, gestureName: 'Minor', fingersDesc: '3 Jari' };
   }
 
   // 4. 4 Jari (Telunjuk, Tengah, Manis, Kelingking) -> Maj7
   if (index && middle && ring && pinky && !thumb) {
-    return { quality: 'Maj7', isSharp: false, gestureName: 'Maj7', fingersDesc: '🖖 4 Jari' };
+    return { quality: 'Maj7', isSharp: false, gestureName: 'Maj7', fingersDesc: '4 Jari' };
   }
 
   // 5. 5 Jari (Seluruh Jari) -> Min7
   if (thumb && index && middle && ring && pinky) {
-    return { quality: 'Min7', isSharp: false, gestureName: 'Min7', fingersDesc: '🖐️ 5 Jari Terbuka' };
+    return { quality: 'Min7', isSharp: false, gestureName: 'Min7', fingersDesc: '5 Jari Terbuka' };
   }
 
   // Fallback by finger count

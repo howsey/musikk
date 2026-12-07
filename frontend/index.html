@@ -1,30 +1,207 @@
 <!doctype html>
 <html lang="id">
-
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b0d14' stroke='%232f3a50' stroke-width='2'/><path d='M5 16h4l3-8 4 16 3-10 3 4h5' stroke='%2397affd' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='6' width='8' height='20' fill='%232349c9'/><rect x='18' y='6' width='8' height='20' fill='%23d9480f'/></svg>" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER // MK-II — AI Vision Gesture Synthesizer</title>
-  <meta name="description"
-    content="Tactile AI Computer Vision Hand Gesture Synthesizer with 3D Reactive Bird Companion and gapless Tone.js synthesis." />
-
-  <!-- Google Fonts: Outfit & JetBrains Mono -->
+  <title>VocalSign – suara &amp; isyarat jadi musik</title>
+  <meta name="description" content="Mainkan chord dengan gestur tangan lewat kamera. Tangan kiri memilih nada dasar, tangan kanan memilih jenis chord." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
-  <!-- Local MediaPipe Scripts for 100% Offline & Instant Loading -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>(function(){var m;try{m=localStorage.getItem('aether-mode')}catch(e){}if(!m)m='dark';var r=document.documentElement;var s;try{s=localStorage.getItem('aether-session')}catch(e){}r.dataset.screen=s?'menu':'landing';r.dataset.mode=m;var rm;try{rm=localStorage.getItem('aether-reduced')}catch(e){}if(rm===null?matchMedia('(prefers-reduced-motion: reduce)').matches:rm==='1')r.dataset.reduced='1';r.dataset.theme='default_synth'})()</script>
   <script src="/@mediapipe/camera_utils/camera_utils.js"></script>
   <script src="/@mediapipe/hands/hands.js"></script>
 </head>
-
 <body>
-  <div id="app"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></symbol><symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></symbol><symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></symbol></defs></svg>
+  <div class="fluid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <section class="landing screen" id="landing">
+    <nav class="l-nav">
+      <div class="l-brand"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>VocalSign</span></div>
+      <div class="l-links"><a href="#fitur">Fitur</a><button type="button" data-go="tutorial">Tutorial</button></div>
+      <button class="primary-btn" type="button" data-go="auth">Masuk</button>
+    </nav>
+    <div class="l-hero">
+      <div class="l-copy">
+        <p class="l-eyebrow">Voice · Gesture · Synth</p>
+        <h2>Suara &amp; isyarat jadi musik.</h2>
+        <p>Mainkan chord lewat gerakan tangan di depan kamera. Rekam suaramu sendiri dan jadikan instrumen.</p>
+        <div class="l-cta"><button class="primary-btn" type="button" data-go="auth">Mulai</button><button class="outline-btn" type="button" data-go="tutorial">Lihat tutorial</button></div>
+      </div>
+      <div class="l-art"><svg id="contour" viewBox="0 0 600 500" aria-hidden="true"></svg><span class="mascot hoverable" data-mood="standby" style="--m:150px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span></div>
+    </div>
+    <ul class="l-features" id="fitur">
+      <li><b>Chord dari tangan</b>Tangan kiri memilih nada dasar, tangan kanan memilih jenis chord.</li>
+      <li><b>Suaramu jadi instrumen</b>Rekam satu nada, lalu mainkan sebagai chord.</li>
+      <li><b>Piano, bass, gitar</b>Ganti instrumen kapan saja dari menu suara.</li>
+    </ul>
+  </section>
 
+  <section class="menu screen" id="menu">
+    <div class="l-brand"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>VocalSign</span></div>
+    <span class="mascot hoverable" data-mood="standby" style="--m:170px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span>
+    <p id="menu-greeting" class="menu-greeting">Halo!</p>
+    <button class="start-btn" type="button" data-go="app"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Mulai</button>
+    <button class="outline-btn small" type="button" data-go="tutorial">Tutorial hand sign</button>
+    <button class="link-btn" type="button" id="menu-signout">Keluar</button>
+  </section>
+
+  <section class="tutorial screen" id="tutorial">
+    <div class="l-nav"><div class="l-brand"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>Tutorial hand sign</span></div><button class="outline-btn" type="button" data-back>Kembali</button></div>
+    <ol class="tut-steps"><li>Tekan Mulai, lalu izinkan akses kamera.</li><li>Tangan kiri memilih nada dasar (C sampai B).</li><li>Tangan kanan memilih jenis chord.</li><li>Kepalkan tangan kiri untuk berhenti.</li></ol>
+    <div class="tut"><div id="tut-left"><h3 class="panel-title">Tangan kiri · nada dasar</h3></div><div id="tut-right"><h3 class="panel-title">Tangan kanan · jenis chord</h3></div></div>
+    <div class="tut-actions"><button class="primary-btn" type="button" data-go="app">Mulai main</button></div>
+  </section>
+
+  <div class="auth" id="auth">
+    <div class="auth-card">
+      <button type="button" class="link-btn auth-back" data-go="landing">← Beranda</button>
+      <h1 class="auth-logo">VocalSign</h1>
+      <p class="auth-sub">Gesture-Controlled Music Studio</p>
+
+      <form id="form-signin" novalidate>
+        <h2>Masuk</h2>
+        <label class="field">Email<input id="si-email" type="email" autocomplete="email" required><small class="field-err" data-err="si-email"></small></label>
+        <label class="field">Kata sandi<div class="pw"><input id="si-pass" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" aria-pressed="false">Lihat</button></div><small class="field-err" data-err="si-pass"></small></label>
+        <p class="auth-error" id="si-error" role="alert"></p>
+        <button class="primary-btn auth-submit" type="submit">Masuk</button>
+        <p class="auth-switch">Belum punya akun? <button type="button" class="link-btn" data-show="signup">Daftar</button></p>
+      </form>
+
+      <form id="form-signup" novalidate hidden>
+        <h2>Buat akun</h2>
+        <label class="field">Nama lengkap<input id="su-name" type="text" autocomplete="name" required><small class="field-err" data-err="su-name"></small></label>
+        <label class="field">Email<input id="su-email" type="email" autocomplete="email" required><small class="field-err" data-err="su-email"></small></label>
+        <label class="field">Kata sandi<div class="pw"><input id="su-pass" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-toggle" aria-pressed="false">Lihat</button></div><small class="field-hint">Minimal 8 karakter.</small><small class="field-err" data-err="su-pass"></small></label>
+        <label class="field">Nomor HP<input id="su-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="082223516687" required><small class="field-err" data-err="su-phone"></small></label>
+        <p class="auth-error" id="su-error" role="alert"></p>
+        <button class="primary-btn auth-submit" type="submit">Daftar</button>
+        <p class="auth-switch">Sudah punya akun? <button type="button" class="link-btn" data-show="signin">Masuk</button></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app">
+    <header class="app-header">
+      <div class="brand">
+        <button id="btn-menu" class="menu-btn" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="menu-panel"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg></button>
+        <button type="button" class="brand-link" data-go="menu" aria-label="Ke menu utama"><span class="mascot" data-live="1" data-mood="standby" style="--m:40px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span><h1>VocalSign</h1></button>
+        <span class="tagline">Gesture-Controlled Music Studio</span>
+      </div>
+      <div class="header-controls">
+        <span class="status-badge" id="user-chip" hidden></span>
+        <button id="btn-signout" class="tool-btn" type="button" hidden>Keluar</button>
+        <div class="status-badge" id="camera-status"><svg class="ic st yellow" aria-hidden="true"><use href="#i-cam"/></svg><span>Kamera: siap</span></div>
+        <div class="status-badge" id="audio-status"><svg class="ic st red" aria-hidden="true"><use href="#i-mute"/></svg><span>Audio: standby</span></div>
+        <button id="btn-toggle-engine" class="primary-btn"><span class="btn-icon"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span><span class="btn-text">Mulai</span></button>
+      </div>
+    </header>
+
+    <div class="menu-panel hidden" id="menu-panel">
+      <h3 class="panel-title">Tampilan &amp; aksesibilitas</h3>
+      <button id="btn-mode" class="key" type="button">Mode gelap</button>
+      <label class="opt"><input type="checkbox" id="chk-swap"><span><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg> Tukar tangan (mode kidal)</span></label>
+      <label class="opt"><input type="checkbox" id="chk-kbd"><span><svg class="ic" aria-hidden="true"><use href="#i-kbd"/></svg> Mode keyboard<small>1–7 nada dasar · Q W E R jenis chord · Shift = ♯ · 0 atau Spasi = berhenti · tuts piano bisa diklik</small></span></label>
+      <label class="opt"><input type="checkbox" id="chk-motion"><span>Kurangi animasi</span></label>
+      <label class="opt"><input type="checkbox" id="chk-telemetry"><span>Telemetri developer<small>Shift + D</small></span></label>
+      <div class="voice-lab"><h3 class="panel-title">Suara</h3>
+      <p class="panel-subtitle">Pilih karakter suara.</p>
+      <div class="preset-selector">
+        <button class="preset-btn active" data-preset="default_synth"><div class="p-info"><span class="p-name">Default Synth</span><span class="p-desc">Synth klasik, bersih dan langsung</span></div></button>
+        <button class="preset-btn" data-preset="ambient_pad"><div class="p-info"><span class="p-name">Ambient Silk Pad</span><span class="p-desc">Sustain halus, seperti string hangat</span></div></button>
+        <button class="preset-btn" data-preset="electric_piano"><div class="p-info"><span class="p-name">Neo-Soul Rhodes</span><span class="p-desc">Piano elektrik hangat dengan denting lembut</span></div></button>
+        <button class="preset-btn" data-preset="cyber_brass"><div class="p-info"><span class="p-name">Cyberpunk Brass</span><span class="p-desc">Synth analog 80-an dengan filter tajam</span></div></button>
+        <button class="preset-btn" data-preset="celestial_bells"><div class="p-info"><span class="p-name">Celestial Pluck</span><span class="p-desc">Lonceng lembut dengan gema panjang</span></div></button>
+        <button class="preset-btn" data-preset="piano"><div class="p-info"><span class="p-name">Piano</span><span class="p-desc">Nada singkat yang meredam, seperti piano</span></div></button>
+        <button class="preset-btn" data-preset="bass"><div class="p-info"><span class="p-name">Bass</span><span class="p-desc">Hanya nada dasar, satu oktaf lebih rendah</span></div></button>
+        <button class="preset-btn" data-preset="guitar"><div class="p-info"><span class="p-name">Gitar</span><span class="p-desc">Chord dipetik dari bawah ke atas</span></div></button>
+        <button class="preset-btn" disabled data-preset="my_voice"><div class="p-info"><span class="p-name">Suara Saya</span><span class="p-desc">Rekam suaramu dulu di bawah</span></div></button>
+      </div></div>
+      <div class="voice-lab">
+        <h3 class="panel-title">Suara saya</h3>
+        <p class="panel-subtitle">Rekam satu nada, lalu mainkan sebagai instrumen.</p>
+        <div class="voice-actions"><button id="btn-record" class="key amber" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Rekam suara</button><button id="btn-preview" class="key" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Putar</button></div>
+        <p id="voice-status" class="voice-status" role="status"></p>
+      </div>
+    </div>
+
+    <main class="stage">
+      <video id="webcam-video" playsinline muted></video>
+      <canvas id="vision-canvas"></canvas>
+      <p class="stage-msg" id="stage-msg">Kamera belum aktif. Tekan Mulai, lalu izinkan akses kamera.</p>
+      <p class="stage-hint hidden" id="hand-hint">Posisikan tangan di depan kamera</p>
+      <div class="telemetry" id="telemetry" hidden></div>
+
+      <div class="hud-top">
+        <div class="hand-card left-hand-card overlay" id="card-left-hand">
+          <div class="hand-card-header"><span class="hand-badge left-badge">Tangan kiri · nada dasar</span><span class="hand-status" id="left-hand-status">Mencari tangan...</span></div>
+          <div class="hand-chord-display"><span class="big-note" id="left-note-display">-</span>
+            <div class="hand-detail"><span class="gesture-title" id="left-gesture-name">Kepalan</span><span class="gesture-fingers" id="left-fingers-detail">0 jari</span></div></div>
+          <div class="finger-indicators" id="left-fingers-bar"><span class="f-pill" data-finger="thumb">Jempol</span><span class="f-pill" data-finger="index">Telunjuk</span><span class="f-pill" data-finger="middle">Tengah</span><span class="f-pill" data-finger="ring">Manis</span><span class="f-pill" data-finger="pinky">Kelingking</span></div>
+        </div>
+        <div class="active-chord-center oled"><span class="mascot" data-live="1" data-mood="standby" style="--m:56px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span>
+          <div class="chord-title-pill oled-status" id="oled-status" data-mood="standby">● STANDBY</div>
+          <div class="chord-name-huge" id="current-chord-name">–</div>
+          <div class="chord-notes-row" id="current-chord-notes"><span class="note-chip empty">Tunjukkan tangan kiri ke kamera</span></div>
+          <canvas id="oled-wave" width="280" height="30" aria-hidden="true"></canvas>
+          <div class="sound-wave-indicator" id="sound-indicator"></div>
+        </div>
+        <div class="hand-card right-hand-card overlay" id="card-right-hand">
+          <div class="hand-card-header"><span class="hand-badge right-badge">Tangan kanan · jenis</span><span class="hand-status" id="right-hand-status">Mencari tangan...</span></div>
+          <div class="hand-chord-display"><span class="big-type" id="right-type-display">Major</span>
+            <div class="hand-detail"><span class="gesture-title" id="right-gesture-name">Telunjuk</span><span class="gesture-fingers" id="right-fingers-detail">Bawaan: Major</span></div></div>
+          <div class="finger-indicators" id="right-fingers-bar"><span class="f-pill" data-finger="thumb">Jempol</span><span class="f-pill" data-finger="index">Telunjuk</span><span class="f-pill" data-finger="middle">Tengah</span><span class="f-pill" data-finger="ring">Manis</span><span class="f-pill" data-finger="pinky">Kelingking</span></div>
+        </div>
+      </div>
+
+      <section class="guide guide-left overlay" id="tab-left-content" aria-label="Panduan tangan kiri">
+        <h3 class="panel-title">Tangan kiri · nada dasar</h3>
+        <ul class="gesture-list">
+          <li class="gesture-item" data-gesture="REST"><span class="g-finger">Kepalan</span><span class="g-target">Berhenti</span></li>
+          <li class="gesture-item" data-gesture="C"><span class="g-finger">Telunjuk</span><span class="g-target">C</span></li>
+          <li class="gesture-item" data-gesture="D"><span class="g-finger">Telunjuk + tengah</span><span class="g-target">D</span></li>
+          <li class="gesture-item" data-gesture="E"><span class="g-finger">Telunjuk + tengah + manis</span><span class="g-target">E</span></li>
+          <li class="gesture-item" data-gesture="F"><span class="g-finger">Empat jari, tanpa jempol</span><span class="g-target">F</span></li>
+          <li class="gesture-item" data-gesture="G"><span class="g-finger">Lima jari</span><span class="g-target">G</span></li>
+          <li class="gesture-item" data-gesture="A"><span class="g-finger">Jempol saja</span><span class="g-target">A</span></li>
+          <li class="gesture-item" data-gesture="B"><span class="g-finger">Jempol + telunjuk</span><span class="g-target">B</span></li>
+        </ul>
+      </section>
+      <section class="guide guide-right overlay" id="tab-right-content" aria-label="Panduan tangan kanan">
+        <h3 class="panel-title">Tangan kanan · jenis chord</h3>
+        <ul class="gesture-list">
+          <li class="gesture-item" data-gesture="Major"><span class="g-finger">Telunjuk</span><span class="g-target">Major</span></li>
+          <li class="gesture-item" data-gesture="Sharp"><span class="g-finger">Telunjuk + tengah</span><span class="g-target">♯ naikkan nada</span></li>
+          <li class="gesture-item" data-gesture="Minor"><span class="g-finger">Telunjuk + tengah + manis</span><span class="g-target">Minor</span></li>
+          <li class="gesture-item" data-gesture="Maj7"><span class="g-finger">Empat jari, tanpa jempol</span><span class="g-target">Maj7</span></li>
+          <li class="gesture-item" data-gesture="Min7"><span class="g-finger">Lima jari</span><span class="g-target">Min7</span></li>
+        </ul>
+      </section>
+
+      <div class="knob-dock overlay" id="knob-dock">
+        <div class="sliders-grid">
+          <div class="slider-group"><div class="slider-header"><label for="slider-cutoff">Filter cutoff</label><span id="cutoff-val">3200 Hz</span></div><input type="range" id="slider-cutoff" min="0" max="1" step="0.01" value="0.65"></div>
+          <div class="slider-group"><div class="slider-header"><label for="slider-reverb">Reverb</label><span id="reverb-val">35%</span></div><input type="range" id="slider-reverb" min="0" max="0.9" step="0.01" value="0.35"></div>
+          <div class="slider-group"><div class="slider-header"><label for="slider-volume">Volume</label><span id="vol-val">0 dB</span></div><input type="range" id="slider-volume" min="-30" max="4" step="1" value="-2"></div>
+          <div class="slider-group"><div class="slider-header"><label for="slider-octave">Octave</label><span id="octave-val">3</span></div><input type="range" id="slider-octave" min="2" max="4" step="1" value="3"></div>
+        </div>
+      </div>
+
+      <div class="piano-section overlay">
+        <div class="piano-header" hidden>
+          <span class="piano-title">Nada yang dimainkan</span>
+          <div class="octave-control">
+            <button id="btn-oct-down" class="tool-btn" aria-label="Turunkan oktaf">−</button>
+            <span id="oct-display" class="oct-val">Octave: 3</span>
+            <button id="btn-oct-up" class="tool-btn" aria-label="Naikkan oktaf">+</button>
+          </div>
+        </div>
+        <div class="piano-keys" id="piano-strip"></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/src/auth.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>
