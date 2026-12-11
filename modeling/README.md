@@ -51,7 +51,8 @@ This module contains the computer vision machine learning models, hand landmark 
 - **Extension Invariance**: Fingers are classified as *Extended* when:
   $$\text{dist}(\text{Wrist}, \text{Tip}) > 1.15 \times \text{dist}(\text{Wrist}, \text{PIP})$$
   $$\text{dist}(\text{MCP}, \text{Tip}) > 1.30 \times \text{dist}(\text{MCP}, \text{PIP})$$
-- **Left Hand Classification (Root Note Selection)**:
+- **Left Hand Classification (7 Root Note Classes — Fist Ignored)**:
+  - 0 Fingers (Fist): **Unassigned / Ignored** (Not counted into any class; does not mute)
   - 1 Finger (Index): **C**
   - 2 Fingers (Index + Middle): **D**
   - 3 Fingers (Index + Middle + Ring): **E**
@@ -59,19 +60,25 @@ This module contains the computer vision machine learning models, hand landmark 
   - 5 Fingers (All): **G**
   - 1 Finger (Thumb only): **A**
   - 2 Fingers (Thumb + Index): **B**
-- **Right Hand Classification (Chord Quality / Modifiers)**:
-  - 1 Finger (Index): **Major**
-  - 2 Fingers (Index + Middle): **# (Sharp Root Modifier)**
-  - 3 Fingers (Index + Middle + Ring): **Minor**
-  - 4 Fingers (Index + Middle + Ring + Pinky): **Maj7**
-  - 5 Fingers (All): **Min7**
-- **Temporal Stabilizer (`GestureStabilizer`)**: Debounces raw detections across a configurable frame buffer (default $N=3$ frames) to suppress high-frequency tracking jitter.
+- **Right Hand Classification (9 Mirrored Chord Quality & Mute Classes — Thumb = `#` Shift, Shaka = `Sus4`)**:
+  - 0 Fingers (Closed Fist `✊`): **REST / Diam (Mute Audio)**
+  - 1 Finger (Index `☝️`): **Major** `[0, 4, 7]`
+  - 2 Fingers (Index + Middle `✌️`): **Minor** `[0, 3, 7]`
+  - 3 Fingers (Index + Middle + Ring `🤟`): **Dom7 (`7`)** `[0, 4, 7, 10]`
+  - 4 Fingers (Index + Middle + Ring + Pinky `🖖`): **Maj7** `[0, 4, 7, 11]`
+  - 5 Fingers (All `🖐️`): **Min7** `[0, 3, 7, 10]`
+  - Thumb + Index (`👆👍`): **# Major** (Root +1 semitone, Major)
+  - Thumb + Index + Middle (`👍✌️`): **# Minor** (Root +1 semitone, Minor)
+  - Shaka (`🤙` Thumb + Pinky): **Sus4** `[0, 5, 7]`
+- **Temporal Stabilizer (`GestureStabilizer`)**: Asymmetric debouncer (2 frames for snappy `DIAM` mute, 3 frames + Schmitt hysteresis for chord transitions) to suppress tracking jitter.
 
 ### `musicTheory.js`
 - Maps discrete gesture classifications into multi-voice chord intervals:
   - **Major**: `[0, 4, 7]` (Root, Major 3rd, Perfect 5th)
   - **Minor**: `[0, 3, 7]` (Root, Minor 3rd, Perfect 5th)
+  - **Dom7**: `[0, 4, 7, 10]` (Root, Major 3rd, Perfect 5th, Minor 7th)
   - **Maj7**: `[0, 4, 7, 11]` (Root, Major 3rd, Perfect 5th, Major 7th)
   - **Min7**: `[0, 3, 7, 10]` (Root, Minor 3rd, Perfect 5th, Minor 7th)
+  - **Sus4**: `[0, 5, 7]` (Root, Perfect 4th, Perfect 5th)
 - Accommodates bass note generation and enharmonic sharp transpositions.
 

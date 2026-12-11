@@ -2,7 +2,15 @@ import { initAccessibility } from './accessibility.js';
 import { initVoiceLab } from './voiceLab.js';
 import { isUserLeft, getSwap, setSwap } from './handedness.js';
 import './style.css';
-import { getFingerStates, classifyLeftHand, classifyRightHand, GestureStabilizer } from './gestureDetector.js';
+import {
+  getFingerStates,
+  classifyLeftHand,
+  classifyRightHand,
+  RIGHT_CLASS_INFO,
+  GestureStabilizer,
+  HandSideTracker
+} from './gestureDetector.js';
+import { HandLandmarkSmoother, OneEuroFilter } from './oneEuroFilter.js';
 import { getChordNotes } from './musicTheory.js';
 import { AudioEngine } from './audioEngine.js';
 import { Visualizer } from './visualizer.js';
@@ -125,8 +133,14 @@ const audioEngine = new AudioEngine();
 initVoiceLab(audioEngine);
 const visualizer = new Visualizer(canvasElement);
 
-const leftStabilizer = new GestureStabilizer(3);   // 3 stable frames to switch
-const rightStabilizer = new GestureStabilizer(3);
+const leftStabilizer = new GestureStabilizer(4);   // 4 stable frames to switch
+const rightStabilizer = new GestureStabilizer(4);
+const handSideTracker = new HandSideTracker();
+const leftSmoother = new HandLandmarkSmoother(21);
+const rightSmoother = new HandLandmarkSmoother(21);
+const leftWorldSmoother = new HandLandmarkSmoother(21);
+const rightWorldSmoother = new HandLandmarkSmoother(21);
+const yCutoffFilter = new OneEuroFilter(60, 1.2, 0.04, 1.0);
 
 let isRunning = false;
 let cameraInstance = null;
@@ -136,8 +150,12 @@ let handsInstance = null;
 let currentRoot = null;
 let currentQuality = 'Major';
 let currentIsSharp = false;
+let isMuted = false;
 let currentChordData = null;
 let baseOctave = 3;
+let prevLeftStates = null;
+let prevRightStates = null;
+let octaveLatch = null;
 
 // Initialize Virtual Piano Keyboard (3 Octaves: Octave 2, 3, 4)
 function buildPianoKeyboard() {
@@ -211,7 +229,7 @@ async function setupMediaPipe() {
   handsInstance.setOptions({
     maxNumHands: 2,
     modelComplexity: 1,
-    minDetectionConfidence: 0.6,
+    minDetectionConfidence: 0.65,
     minTrackingConfidence: 0.6
   });
 
@@ -301,104 +319,172 @@ function updateCheatSheetHighlight(root, quality, isSharp) {
   });
 }
 
-// Main Hand Tracking Callback
+// Main Hand Tracking Callback (Model v3: 3D World + Strict OOD + HandSideTracker + 👍/👎 Octave)
 function onHandResults(results) {
+  const nowMs = performance.now();
   {
     const n = (results.multiHandLandmarks || []).length;
     handHint.classList.toggle('hidden', n > 0 || !isRunning);
   }
   visualizer.render(videoElement, results, currentChordData, audioEngine);
 
-  let leftHandLandmarks = null;
-  let rightHandLandmarks = null;
+  let rawLeft = null;
+  let rawRight = null;
+  let rawLeftWorld = null;
+  let rawRightWorld = null;
 
   if (results.multiHandLandmarks && results.multiHandedness) {
+    const candidates = [];
     for (let i = 0; i < results.multiHandLandmarks.length; i++) {
-      const landmarks = results.multiHandLandmarks[i];
+      const lm = results.multiHandLandmarks[i];
+      const worldLm = results.multiHandWorldLandmarks?.[i] || null;
       const handedness = results.multiHandedness[i];
-      // MediaPipe assumes a mirrored (selfie) input, but we send the raw frame,
-      // so its 'Right' label is the user's physical left hand.
-      if (isUserLeft(handedness.label)) {
-        leftHandLandmarks = landmarks;
-      } else {
-        rightHandLandmarks = landmarks;
-      }
+      const score = typeof handedness.score === 'number' ? handedness.score : 0.9;
+      // Convert raw camera X to mirrored screen X (Left hand < 0.5, Right hand > 0.5)
+      const centerX = 1.0 - (lm[0].x + lm[9].x) * 0.5;
+      const centerY = (lm[0].y + lm[9].y) * 0.5;
+      const label = isUserLeft(handedness.label) ? 'Left' : 'Right';
+      candidates.push({ lm, worldLm, label, score, centerX, centerY });
     }
+    const assigned = handSideTracker.assign(candidates, nowMs);
+    if (assigned.left) {
+      rawLeft = assigned.left.lm;
+      rawLeftWorld = assigned.left.worldLm;
+    }
+    if (assigned.right) {
+      rawRight = assigned.right.lm;
+      rawRightWorld = assigned.right.worldLm;
+    }
+  } else {
+    handSideTracker.assign([], nowMs);
   }
 
-  // --- 1. PROCESS LEFT HAND (Root Note) ---
-  if (leftHandLandmarks) {
+  const aspect =
+    videoElement && videoElement.videoHeight
+      ? (videoElement.videoWidth || 1280) / videoElement.videoHeight
+      : 1.7778;
+
+  // --- 1. PROCESS LEFT HAND (7 Root Notes C-B; Fist & OOD Ignored) ---
+  if (rawLeft) {
     leftHandCard.classList.add('detected');
     leftHandStatus.textContent = 'Terdeteksi';
 
-    const fingerStates = getFingerStates(leftHandLandmarks, false);
+    const smoothLeft = leftSmoother.smooth(rawLeft, nowMs);
+    const smoothLeftWorld = rawLeftWorld ? leftWorldSmoother.smooth(rawLeftWorld, nowMs) : null;
+    const fingerStates = getFingerStates(smoothLeft, smoothLeftWorld, prevLeftStates, aspect);
+    prevLeftStates = fingerStates;
     updateFingerPills(leftFingersBar, fingerStates);
 
     const classification = classifyLeftHand(fingerStates);
-    const stableRoot = leftStabilizer.update(classification.root);
-
-    leftNoteDisplay.textContent = (classification.root && classification.root !== 'REST') ? classification.root : (classification.root === 'REST' ? 'REST' : '-');
+    if (classification.root) {
+      const stableRoot = leftStabilizer.update(classification.root);
+      if (stableRoot) {
+        currentRoot = stableRoot;
+        if (!rawRight) isMuted = false;
+      }
+      leftNoteDisplay.textContent = classification.root;
+    } else {
+      leftStabilizer.reset();
+      leftNoteDisplay.textContent = currentRoot || '-';
+    }
     leftGestureName.textContent = classification.gestureName;
     leftFingersDetail.textContent = classification.fingersDesc;
-
-    if (stableRoot === 'REST') {
-      currentRoot = null;
-    } else if (stableRoot !== null) {
-      currentRoot = stableRoot;
-    }
   } else {
     leftHandCard.classList.remove('detected');
     leftHandStatus.textContent = 'Mencari tangan...';
     updateFingerPills(leftFingersBar, null);
+    leftSmoother.reset();
+    leftWorldSmoother.reset();
+    prevLeftStates = null;
     leftStabilizer.reset();
-    currentRoot = null;
   }
 
-  // --- 2. PROCESS RIGHT HAND (Chord Quality & Expression) ---
-  if (rightHandLandmarks) {
+  // --- 2. PROCESS RIGHT HAND (11 Static 1-Frame Classes: 9 Chord/Mute + 👍/👎 Octave) ---
+  if (rawRight) {
     rightHandCard.classList.add('detected');
     rightHandStatus.textContent = 'Terdeteksi';
 
-    const fingerStates = getFingerStates(rightHandLandmarks, true);
+    const smoothRight = rightSmoother.smooth(rawRight, nowMs);
+    const smoothRightWorld = rawRightWorld ? rightWorldSmoother.smooth(rawRightWorld, nowMs) : null;
+    const fingerStates = getFingerStates(smoothRight, smoothRightWorld, prevRightStates, aspect);
+    prevRightStates = fingerStates;
     updateFingerPills(rightFingersBar, fingerStates);
 
     const classification = classifyRightHand(fingerStates);
-    if (classification) {
-      const stableKey = rightStabilizer.update(`${classification.quality}|${classification.isSharp}`);
-      if (stableKey) {
-        const [q, sharp] = stableKey.split('|');
-        currentQuality = q;
-        currentIsSharp = sharp === 'true';
+    const isOctPose = Boolean(classification && classification.octaveDelta !== 0);
 
-        rightTypeDisplay.textContent = currentIsSharp ? '# Sharp' : currentQuality;
-        rightGestureName.textContent = classification.gestureName;
-        rightFingersDetail.textContent = classification.fingersDesc;
+    if (classification) {
+      if (!isOctPose) octaveLatch = null;
+      rightStabilizer.thresholdFrames = classification.isRest ? 3 : 4;
+      const stableId = rightStabilizer.update(classification.key);
+      const info = stableId ? RIGHT_CLASS_INFO[stableId] : null;
+      if (info) {
+        if (info.octaveDelta) {
+          if (octaveLatch !== stableId) {
+            octaveLatch = stableId;
+            const nextOct = Math.max(2, Math.min(4, baseOctave + info.octaveDelta));
+            if (nextOct !== baseOctave) {
+              baseOctave = nextOct;
+              showOct();
+              audioEngine.setOctave(baseOctave);
+            }
+          }
+          rightTypeDisplay.textContent = info.octaveDelta > 0 ? `👍 Oct ${baseOctave}` : `👎 Oct ${baseOctave}`;
+        } else if (info.isRest) {
+          isMuted = true;
+          rightTypeDisplay.textContent = 'DIAM';
+        } else {
+          isMuted = false;
+          currentQuality = info.quality;
+          currentIsSharp = info.isSharp;
+          rightTypeDisplay.textContent = currentIsSharp ? `# ${currentQuality}` : currentQuality;
+        }
       }
+      rightGestureName.textContent = classification.gestureName;
+      rightFingersDetail.textContent = classification.fingersDesc;
+    } else {
+      rightStabilizer.reset();
+      octaveLatch = null;
+      rightGestureName.textContent = 'Gestur Tidak Dikenal (Ditahan)';
+      rightFingersDetail.textContent = `${fingerStates.count} Jari`;
     }
 
-    // Hand Y position continuous modulation for filter cutoff (high hand = brighter)
-    const wristY = rightHandLandmarks[0].y;
-    const normalizedMod = Math.max(0, Math.min(1, 1.0 - wristY));
-    audioEngine.setFilterModulation(normalizedMod);
-    sliderCutoff.value = normalizedMod.toFixed(2);
-    cutoffValElem.textContent = `${Math.round(400 + normalizedMod * 8000)} Hz`;
-
+    // Hand Y position continuous modulation for filter cutoff (frozen during DIAM, 👍/👎, or OOD)
+    if (classification && !classification.isRest && !isOctPose) {
+      const rawNormY = Math.max(0, Math.min(1, 1.0 - smoothRight[0].y));
+      const normalizedMod = Math.max(0, Math.min(1, yCutoffFilter.filter(rawNormY, nowMs)));
+      audioEngine.setFilterModulation(normalizedMod);
+      sliderCutoff.value = normalizedMod.toFixed(2);
+      cutoffValElem.textContent = `${Math.round(400 + normalizedMod * 8000)} Hz`;
+    }
   } else {
     rightHandCard.classList.remove('detected');
     rightHandStatus.textContent = 'Tidak terlihat';
     updateFingerPills(rightFingersBar, null);
+    rightSmoother.reset();
+    rightWorldSmoother.reset();
+    prevRightStates = null;
     rightStabilizer.reset();
+    octaveLatch = null;
   }
 
   if (audioEngine.keyboardMode) return; // keys drive the sound while keyboard mode is on
 
   // --- 3. TRIGGER MUSIC ENGINE SEAMLESSLY ---
-  if (currentRoot) {
+  if (currentRoot && !isMuted) {
     const chordInfo = getChordNotes(currentRoot, currentIsSharp, currentQuality, baseOctave);
     currentChordData = chordInfo;
 
-    currentChordNameElem.innerHTML = chordInfo.actualRoot.replace('#', '♯') + ({ Major: '', Minor: 'm', Maj7: 'maj<sup>7</sup>', Min7: 'm<sup>7</sup>' }[chordInfo.quality] ?? '');
-    
+    const qualitySuffix = {
+      Major: '',
+      Minor: 'm',
+      Dom7: '<sup>7</sup>',
+      Maj7: 'maj<sup>7</sup>',
+      Min7: 'm<sup>7</sup>',
+      Sus4: 'sus<sup>4</sup>'
+    }[chordInfo.quality] ?? '';
+    currentChordNameElem.innerHTML = chordInfo.actualRoot.replace('#', '♯') + qualitySuffix;
+
     // Render note chips
     currentChordNotesElem.innerHTML = chordInfo.notes.map((note, idx) => {
       const isBass = idx === 0;
@@ -414,7 +500,7 @@ function onHandResults(results) {
   } else {
     currentChordData = null;
     currentChordNameElem.textContent = 'Diam';
-    currentChordNotesElem.innerHTML = `<span class="note-chip empty">Kepalkan tangan kiri untuk berhenti</span>`;
+    currentChordNotesElem.innerHTML = `<span class="note-chip empty">Kepalkan tangan kanan untuk berhenti</span>`;
     soundIndicator.classList.remove('playing');
     updatePianoKeys([], '');
     updateCheatSheetHighlight(null, null, false);

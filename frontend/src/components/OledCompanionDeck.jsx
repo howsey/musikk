@@ -8,6 +8,7 @@ export default function OledCompanionDeck({
   keyboardMode,
   reducedMotion,
   rootNote,
+  isMuted,
   chordData,
   activeNotes,
   oledWaveCanvasRef,
@@ -60,24 +61,24 @@ export default function OledCompanionDeck({
 
         <div className="oled-left-info">
           <div className="oled-status-line mono-val">
-            <span className={`oled-dot ${rootNote ? 'live' : 'mute'}`} aria-hidden="true" />
+            <span className={`oled-dot ${rootNote && !isMuted ? 'live' : 'mute'}`} aria-hidden="true" />
             <span>
               {!isRunning && !keyboardMode
                 ? 'READY TO START'
-                : rootNote
+                : rootNote && !isMuted
                   ? activeSound.type === 'custom'
                     ? `MY SOUND · ${activeSoundLabel.toUpperCase()}`
                     : `PLAYING · ${activeSoundLabel.toUpperCase()}`
-                  : 'STOPPED · MAKE A FIST OR PRESS 0'}
+                  : 'DIAM (MUTED) · CLENCH RIGHT FIST OR PRESS 0'}
             </span>
           </div>
 
-          <div className={`oled-chord-huge ${!rootNote && (isRunning || keyboardMode) ? 'is-muted' : ''}`}>
+          <div className={`oled-chord-huge ${(!rootNote || isMuted) && (isRunning || keyboardMode) ? 'is-muted' : ''}`}>
             {!isRunning && !keyboardMode
               ? 'READY'
-              : chordData
+              : chordData && !isMuted
                 ? chordData.chordName
-                : 'Stopped'}
+                : 'Diam'}
           </div>
 
           <div className="oled-notes-line mono-val">

@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { getFingerStates, classifyLeftHand, classifyRightHand, GestureStabilizer } from './gestureDetector.js';
+import {
+  getFingerStates,
+  classifyLeftHand,
+  classifyRightHand,
+  RIGHT_CLASS_INFO,
+  GestureStabilizer,
+  HandSideTracker
+} from './gestureDetector.js';
 import { HandLandmarkSmoother, OneEuroFilter } from './oneEuroFilter.js';
 import { getChordNotes } from './musicTheory.js';
 import { AudioEngine } from './audioEngine.js';
@@ -60,6 +67,7 @@ export default function App() {
   const [rootNote, setRootNote] = useState(null);
   const [chordQuality, setChordQuality] = useState('Major');
   const [isSharp, setIsSharp] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const [chordData, setChordData] = useState(null);
   const [octave, setOctave] = useState(3);
 
@@ -118,17 +126,24 @@ export default function App() {
     dropoutTimes: []
   });
 
-  // 1-Euro Kinematic Smoothers & Consensus Stabilizers
+  // 1-Euro Kinematic Smoothers, 3D World Smoothers, Hysteresis Memory & Consensus Stabilizers
   const leftSmootherRef = useRef(new HandLandmarkSmoother(21));
   const rightSmootherRef = useRef(new HandLandmarkSmoother(21));
+  const leftWorldSmootherRef = useRef(new HandLandmarkSmoother(21));
+  const rightWorldSmootherRef = useRef(new HandLandmarkSmoother(21));
+  const prevLeftStatesRef = useRef(null);
+  const prevRightStatesRef = useRef(null);
   const yCutoffFilterRef = useRef(new OneEuroFilter(60, 1.2, 0.04, 1.0));
-  const leftStabilizerRef = useRef(new GestureStabilizer(3));
-  const rightStabilizerRef = useRef(new GestureStabilizer(3));
+  const leftStabilizerRef = useRef(new GestureStabilizer(4));
+  const rightStabilizerRef = useRef(new GestureStabilizer(4));
+  const handSideTrackerRef = useRef(new HandSideTracker());
+  const octaveLatchRef = useRef(null);
 
   const stateRef = useRef({
     rootNote: null,
     chordQuality: 'Major',
     isSharp: false,
+    isMuted: false,
     octave: 3,
     cutoffNorm: 0.65,
     cutoffHz: 3200,
@@ -140,12 +155,13 @@ export default function App() {
       rootNote,
       chordQuality,
       isSharp,
+      isMuted,
       octave,
       cutoffNorm,
       cutoffHz,
       swapHands: settings.swapHands
     };
-  }, [rootNote, chordQuality, isSharp, octave, cutoffNorm, cutoffHz, settings.swapHands]);
+  }, [rootNote, chordQuality, isSharp, isMuted, octave, cutoffNorm, cutoffHz, settings.swapHands]);
 
   // Initialize singleton AudioEngine, Visualizer & Load Custom Sounds from IndexedDB
   useEffect(() => {
@@ -195,29 +211,34 @@ export default function App() {
   }, []);
 
   // Trigger or Stop Chord Helper (Shared by Hand Tracking, Keyboard Mode & Practice Mode)
-  const triggerChordState = useCallback((nextRoot, nextQuality, nextSharp, nextOctave) => {
-    const engine = audioEngineRef.current;
-    const nextChordKey = `${nextRoot || 'REST'}|${nextQuality}|${nextSharp}|${nextOctave}`;
+  const triggerChordState = useCallback(
+    (nextRoot, nextQuality, nextSharp, nextOctave, nextMuted = false) => {
+      const engine = audioEngineRef.current;
+      const effectivePlay = Boolean(nextRoot) && !nextMuted;
+      const nextChordKey = `${nextRoot || 'NONE'}|${nextQuality}|${nextSharp}|${nextOctave}|${nextMuted ? 'MUTE' : 'ON'}`;
 
-    if (lastTelemetryRef.current.chordKey !== nextChordKey) {
-      lastTelemetryRef.current.chordKey = nextChordKey;
-      setRootNote(nextRoot);
-      setChordQuality(nextQuality);
-      setIsSharp(nextSharp);
+      if (lastTelemetryRef.current.chordKey !== nextChordKey) {
+        lastTelemetryRef.current.chordKey = nextChordKey;
+        setRootNote(nextRoot);
+        setChordQuality(nextQuality);
+        setIsSharp(nextSharp);
+        setIsMuted(nextMuted);
 
-      if (nextRoot && engine) {
-        const info = getChordNotes(nextRoot, nextSharp, nextQuality, nextOctave);
-        setChordData(info);
-        engine.playChord(info);
-        setActiveBank(engine.getActiveBank());
-      } else if (engine) {
-        setChordData(null);
-        engine.stopChord();
+        if (effectivePlay && engine) {
+          const info = getChordNotes(nextRoot, nextSharp, nextQuality, nextOctave);
+          setChordData(info);
+          engine.playChord(info);
+          setActiveBank(engine.getActiveBank());
+        } else if (engine) {
+          setChordData(null);
+          engine.stopChord();
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
-  // MediaPipe Hand Tracking Callback
+  // MediaPipe Hand Tracking Callback (Mirror Mode + Spatial Anti-Collision + 3D World Landmarks)
   const onHandResults = useCallback(
     (results) => {
       const video = videoRef.current;
@@ -230,22 +251,50 @@ export default function App() {
 
       let rawLeft = null;
       let rawRight = null;
+      let rawLeftWorld = null;
+      let rawRightWorld = null;
 
       if (results.multiHandLandmarks && results.multiHandedness) {
+        const candidates = [];
         for (let i = 0; i < results.multiHandLandmarks.length; i++) {
           const lm = results.multiHandLandmarks[i];
+          const worldLm = results.multiHandWorldLandmarks?.[i] || null;
           const handedness = results.multiHandedness[i];
-          if (handedness.label === 'Left') rawLeft = lm;
-          else rawRight = lm;
+          const score = typeof handedness.score === 'number' ? handedness.score : 0.92;
+          const centerX = (lm[0].x + lm[9].x) * 0.5;
+          const centerY = (lm[0].y + lm[9].y) * 0.5;
+          candidates.push({ lm, worldLm, label: handedness.label, score, centerX, centerY });
         }
+
+        const assigned = handSideTrackerRef.current.assign(candidates, nowMs);
+        if (assigned.left) {
+          rawLeft = assigned.left.lm;
+          rawLeftWorld = assigned.left.worldLm;
+        }
+        if (assigned.right) {
+          rawRight = assigned.right.lm;
+          rawRightWorld = assigned.right.worldLm;
+        }
+      } else {
+        handSideTrackerRef.current.assign([], nowMs);
       }
 
       // Apply Swap Hands if user enabled Left-Handed Mode
       const rootRaw = stateRef.current.swapHands ? rawRight : rawLeft;
       const chordRaw = stateRef.current.swapHands ? rawLeft : rawRight;
+      const rootWorldRaw = stateRef.current.swapHands ? rawRightWorld : rawLeftWorld;
+      const chordWorldRaw = stateRef.current.swapHands ? rawLeftWorld : rawRightWorld;
 
       const smoothRoot = rootRaw ? leftSmootherRef.current.smooth(rootRaw, nowMs) : null;
       const smoothChord = chordRaw ? rightSmootherRef.current.smooth(chordRaw, nowMs) : null;
+      const smoothRootWorld = rootWorldRaw
+        ? leftWorldSmootherRef.current.smooth(rootWorldRaw, nowMs)
+        : null;
+      const smoothChordWorld = chordWorldRaw
+        ? rightWorldSmootherRef.current.smooth(chordWorldRaw, nowMs)
+        : null;
+      const videoAspect =
+        video && video.videoHeight ? (video.videoWidth || 640) / video.videoHeight : 1.3333;
 
       // Track hand drop-outs for lighting help
       const anyHandNow = Boolean(smoothRoot || smoothChord);
@@ -267,18 +316,35 @@ export default function App() {
         visualizer.render(handsToDraw);
       }
 
-      // --- 1. ROOT HAND ---
+      // --- 1. ROOT HAND (7 Classes C..B; Left Fist [0,0,0,0,0] is unassigned / ignored) ---
       let nextRoot = stateRef.current.rootNote;
-      if (smoothRoot) {
-        const fs = getFingerStates(smoothRoot, false);
-        const cls = classifyLeftHand(fs);
-        const stableRoot = leftStabilizerRef.current.update(cls.root);
+      let nextMuted = stateRef.current.isMuted;
 
-        if (stableRoot === 'REST') nextRoot = null;
-        else if (stableRoot !== null) nextRoot = stableRoot;
+      if (smoothRoot) {
+        const fs = getFingerStates(
+          smoothRoot,
+          smoothRootWorld,
+          prevLeftStatesRef.current,
+          videoAspect
+        );
+        prevLeftStatesRef.current = fs;
+        const cls = classifyLeftHand(fs);
+
+        let stabCount = 0;
+        if (cls.root) {
+          const stableRoot = leftStabilizerRef.current.update(cls.root);
+          stabCount = Math.min(leftStabilizerRef.current.candidateCount, 4);
+          if (stableRoot) {
+            nextRoot = stableRoot;
+            if (!smoothChord) {
+              nextMuted = false;
+            }
+          }
+        } else {
+          leftStabilizerRef.current.reset();
+        }
 
         const vecStr = formatBinaryVec(fs);
-        const stabCount = Math.min(leftStabilizerRef.current.candidateCount, 3);
         const leftKey = `1|${vecStr}|${cls.gestureName}|${stabCount}`;
 
         if (lastTelemetryRef.current.leftKey !== leftKey) {
@@ -288,13 +354,15 @@ export default function App() {
             fingers: fs,
             vecStr,
             gestureName: cls.gestureName,
+            unassigned: Boolean(cls.unassigned),
             stabCount
           });
         }
       } else {
         leftSmootherRef.current.reset();
+        leftWorldSmootherRef.current.reset();
+        prevLeftStatesRef.current = null;
         leftStabilizerRef.current.reset();
-        nextRoot = null;
 
         if (lastTelemetryRef.current.leftKey !== '0') {
           lastTelemetryRef.current.leftKey = '0';
@@ -303,62 +371,116 @@ export default function App() {
             fingers: null,
             vecStr: '[0,0,0,0,0]',
             gestureName: 'No Hand',
+            unassigned: false,
             stabCount: 0
           });
         }
       }
 
-      // --- 2. CHORD & TONE HAND ---
+      // --- 2. CHORD, MUTE & OCTAVE HAND (11 Static 1-Frame Classes: 9 Chord/Mute + 👍 Oct+1 + 👎 Oct-1) ---
       let nextQuality = stateRef.current.chordQuality;
       let nextSharp = stateRef.current.isSharp;
+      let nextOctave = stateRef.current.octave;
 
       if (smoothChord) {
-        const fs = getFingerStates(smoothChord, true);
-        const cls = classifyRightHand(fs);
-        const gName = cls ? cls.gestureName : nextQuality;
+        const fs = getFingerStates(
+          smoothChord,
+          smoothChordWorld,
+          prevRightStatesRef.current,
+          videoAspect
+        );
+        prevRightStatesRef.current = fs;
 
+        const cls = classifyRightHand(fs);
+        const isOctPose = Boolean(cls && cls.octaveDelta !== 0);
+        const gName = cls ? cls.gestureName : 'Gestur Tidak Dikenal (Ditahan)';
+
+        let rightStabCount = 0;
         if (cls) {
-          const stableKey = rightStabilizerRef.current.update(`${cls.quality}|${cls.isSharp}`);
-          if (stableKey) {
-            const [q, sh] = stableKey.split('|');
-            nextQuality = q;
-            nextSharp = sh === 'true';
+          // Re-arm octave latch once user switches away from 👍 / 👎
+          if (!isOctPose) {
+            octaveLatchRef.current = null;
           }
+
+          // Consensus: 3 frames for snappy DIAM mute, 4 frames for chord switches & 👍/👎 octave
+          rightStabilizerRef.current.thresholdFrames = cls.isRest ? 3 : 4;
+          const stableId = rightStabilizerRef.current.update(cls.key);
+          rightStabCount = Math.min(
+            rightStabilizerRef.current.candidateCount,
+            rightStabilizerRef.current.thresholdFrames
+          );
+          const info = stableId ? RIGHT_CLASS_INFO[stableId] : null;
+          if (info) {
+            if (info.octaveDelta) {
+              // Single-shot edge-trigger per 👍/👎 pose (holds current chord & mute state)
+              if (octaveLatchRef.current !== stableId) {
+                octaveLatchRef.current = stableId;
+                const clampedOct = Math.max(2, Math.min(4, nextOctave + info.octaveDelta));
+                if (clampedOct !== nextOctave) {
+                  nextOctave = clampedOct;
+                  setOctave(clampedOct);
+                  audioEngineRef.current?.setOctave(clampedOct);
+                }
+              }
+            } else if (info.isRest) {
+              nextMuted = true;
+            } else {
+              nextMuted = false;
+              nextQuality = info.quality;
+              nextSharp = info.isSharp;
+            }
+          }
+        } else {
+          // Strict OOD reject: reset stabilizer & re-arm octave latch without altering current chord
+          rightStabilizerRef.current.reset();
+          octaveLatchRef.current = null;
         }
 
-        const rawNormY = Math.max(0, Math.min(1, 1.0 - smoothChord[0].y));
-        const smoothedNormY = Math.max(
-          0,
-          Math.min(1, yCutoffFilterRef.current.filter(rawNormY, nowMs))
-        );
-        applyCutoff(smoothedNormY, true, false);
+        // Freeze filter cutoff during DIAM mute, 👍/👎 octave, or unrecognized pose
+        if (cls && !cls.isRest && !isOctPose) {
+          const rawNormY = Math.max(0, Math.min(1, 1.0 - smoothChord[0].y));
+          const smoothedNormY = Math.max(
+            0,
+            Math.min(1, yCutoffFilterRef.current.filter(rawNormY, nowMs))
+          );
+          applyCutoff(smoothedNormY, true, false);
+        }
 
         const vecStr = formatBinaryVec(fs);
-        const rightKey = `1|${vecStr}|${gName}`;
+        const rightKey = `1|${vecStr}|${gName}|${rightStabCount}|${nextOctave}`;
         if (lastTelemetryRef.current.rightKey !== rightKey) {
           lastTelemetryRef.current.rightKey = rightKey;
           setRightHandInfo({
             detected: true,
             fingers: fs,
             vecStr,
-            gestureName: gName
+            gestureName: gName,
+            stabCount: rightStabCount,
+            rawKey: cls?.key || null,
+            unrecognized: !cls
           });
         }
       } else {
         rightSmootherRef.current.reset();
+        rightWorldSmootherRef.current.reset();
+        prevRightStatesRef.current = null;
         rightStabilizerRef.current.reset();
+        octaveLatchRef.current = null;
         if (lastTelemetryRef.current.rightKey !== '0') {
           lastTelemetryRef.current.rightKey = '0';
           setRightHandInfo((prev) => ({
             ...prev,
             detected: false,
             fingers: null,
-            vecStr: '[0,0,0,0,0]'
+            vecStr: '[0,0,0,0,0]',
+            stabCount: 0,
+            rawKey: null,
+            unrecognized: false
           }));
         }
       }
 
-      triggerChordState(nextRoot, nextQuality, nextSharp, stateRef.current.octave);
+      triggerChordState(nextRoot, nextQuality, nextSharp, nextOctave, nextMuted);
     },
     [applyCutoff, triggerChordState]
   );
@@ -381,7 +503,7 @@ export default function App() {
         return;
       }
 
-      // Number keys 1..7 play C..B; 0 stops
+      // Number keys 1..7 play C..B; 0 / Escape / Space mute (Diam)
       if (e.key >= '1' && e.key <= '7') {
         e.preventDefault();
         await ensureAudioReady();
@@ -391,14 +513,17 @@ export default function App() {
           root,
           stateRef.current.chordQuality,
           stateRef.current.isSharp,
-          stateRef.current.octave
+          stateRef.current.octave,
+          false
         );
-      } else if (e.key === '0' || e.key === 'Escape') {
+      } else if (e.key === '0' || e.key === 'Escape' || e.code === 'Space') {
+        if (e.code === 'Space') e.preventDefault();
         triggerChordState(
-          null,
+          stateRef.current.rootNote,
           stateRef.current.chordQuality,
           stateRef.current.isSharp,
-          stateRef.current.octave
+          stateRef.current.octave,
+          true
         );
       } else {
         const qMatch = QUALITY_KEYS[e.key.toLowerCase()];
@@ -410,7 +535,8 @@ export default function App() {
             stateRef.current.rootNote || 'C',
             qMatch.quality,
             qMatch.isSharp,
-            stateRef.current.octave
+            stateRef.current.octave,
+            false
           );
         }
       }
@@ -440,7 +566,7 @@ export default function App() {
     let rafId;
     const tick = () => {
       const engine = audioEngineRef.current;
-      const playing = Boolean(stateRef.current.rootNote);
+      const playing = Boolean(stateRef.current.rootNote) && !stateRef.current.isMuted;
 
       if (oledWaveCanvasRef.current && engine && activeTab === 'play') {
         drawWaveformLine(oledWaveCanvasRef.current, engine.getWaveformData(), playing);
@@ -488,6 +614,7 @@ export default function App() {
             locateFile: (file) => `/@mediapipe/hands/${file}`
           });
           hands.setOptions({
+            selfieMode: true,
             maxNumHands: 2,
             modelComplexity: 1,
             minDetectionConfidence: 0.65,
@@ -554,6 +681,7 @@ export default function App() {
       setIsRunning(false);
       engine?.stopChord();
       setRootNote(null);
+      setIsMuted(false);
       setChordData(null);
       lastTelemetryRef.current.chordKey = '';
 
@@ -678,40 +806,50 @@ export default function App() {
   };
 
   const handleMuteAll = () => {
-    triggerChordState(null, chordQuality, isSharp, octave);
+    triggerChordState(rootNote, chordQuality, isSharp, octave, true);
   };
 
   const handleClickKeyRoot = async (clickedRoot, clickedSharp) => {
     await ensureAudioReady();
     updateSettings({ keyboardMode: true });
-    triggerChordState(clickedRoot, chordQuality, clickedSharp, octave);
+    triggerChordState(clickedRoot, chordQuality, clickedSharp, octave, false);
   };
 
   const handleTriggerPracticeChord = async (practiceRoot, practiceQualityKey) => {
     await ensureAudioReady();
+    if (practiceQualityKey === 'REST') {
+      triggerChordState(rootNote, chordQuality, isSharp, octave, true);
+      return;
+    }
     const nextR = practiceRoot === undefined ? rootNote || 'C' : practiceRoot;
     let nextQ = chordQuality;
     let nextS = isSharp;
     if (practiceQualityKey !== undefined) {
-      if (practiceQualityKey === 'Sharp') {
-        nextS = true;
-      } else {
-        nextQ = practiceQualityKey;
-        nextS = false;
+      const info = RIGHT_CLASS_INFO[practiceQualityKey];
+      if (info) {
+        nextQ = info.quality;
+        nextS = info.isSharp;
       }
     }
-    triggerChordState(nextR, nextQ, nextS, octave);
+    triggerChordState(nextR, nextQ, nextS, octave, false);
   };
 
+  const isPlayingActive = Boolean(rootNote) && !isMuted;
   const birdMode =
     !isRunning && !settings.keyboardMode
       ? 'standby'
-      : rootNote
+      : isPlayingActive
         ? 'playing'
         : 'rest';
   const activeNotes = chordData ? chordData.notes : [];
   const bassNote = activeNotes[0] || '';
-  const activeQualityKey = isSharp ? 'Sharp' : chordQuality;
+  const activeQualityKey = isMuted
+    ? 'REST'
+    : isSharp
+      ? chordQuality === 'Minor'
+        ? 'SharpMin'
+        : 'SharpMaj'
+      : chordQuality;
 
   return (
     <div className="hw-chassis">
@@ -741,6 +879,7 @@ export default function App() {
             leftHandInfo={leftHandInfo}
             rightHandInfo={rightHandInfo}
             rootNote={rootNote}
+            isMuted={isMuted}
             isSharp={isSharp}
             chordQuality={chordQuality}
             cutoffHz={cutoffHz}
@@ -756,6 +895,7 @@ export default function App() {
             keyboardMode={settings.keyboardMode}
             reducedMotion={settings.reducedMotion}
             rootNote={rootNote}
+            isMuted={isMuted}
             chordData={chordData}
             activeNotes={activeNotes}
             oledWaveCanvasRef={oledWaveCanvasRef}

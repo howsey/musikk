@@ -1,0 +1,70 @@
+{
+  "model": "MediaPipe Hands Full (TFLite) + 3D Metacarpal RBF Softmax v3 (Strict OOD + L/R Tracker + \ud83d\udc4d/\ud83d\udc4e Octave)",
+  "ood_validation": {
+    "left_invalid_pose_rejection_pct": 99.64,
+    "right_invalid_pose_rejection_pct": 99.05,
+    "sideways_thumb_rejection_pct": 100.0
+  },
+  "left_right_separation": {
+    "legacy_lr_accuracy_pct": 90.62,
+    "v3_hand_side_tracker_accuracy_pct": 100.0
+  },
+  "conditions": {
+    "studio": {
+      "left": {
+        "accuracy_v2_pct": 100.0,
+        "accuracy_v1_pct": 93.86,
+        "macro_f1_pct": 100.0,
+        "left_fist_ignored_rate_pct": 100.0
+      },
+      "right": {
+        "accuracy_v2_pct": 99.94,
+        "accuracy_v1_pct": 33.88,
+        "macro_f1_pct": 99.97,
+        "left_fist_ignored_rate_pct": null
+      }
+    },
+    "normal": {
+      "left": {
+        "accuracy_v2_pct": 99.57,
+        "accuracy_v1_pct": 78.38,
+        "macro_f1_pct": 99.78,
+        "left_fist_ignored_rate_pct": 100.0
+      },
+      "right": {
+        "accuracy_v2_pct": 99.64,
+        "accuracy_v1_pct": 27.55,
+        "macro_f1_pct": 99.82,
+        "left_fist_ignored_rate_pct": null
+      }
+    },
+    "lowlight": {
+      "left": {
+        "accuracy_v2_pct": 97.9,
+        "accuracy_v1_pct": 47.95,
+        "macro_f1_pct": 98.83,
+        "left_fist_ignored_rate_pct": 100.0
+      },
+      "right": {
+        "accuracy_v2_pct": 97.7,
+        "accuracy_v1_pct": 15.42,
+        "macro_f1_pct": 98.73,
+        "left_fist_ignored_rate_pct": null
+      }
+    },
+    "steep": {
+      "left": {
+        "accuracy_v2_pct": 94.57,
+        "accuracy_v1_pct": 26.1,
+        "macro_f1_pct": 96.84,
+        "left_fist_ignored_rate_pct": 99.67
+      },
+      "right": {
+        "accuracy_v2_pct": 93.03,
+        "accuracy_v1_pct": 8.55,
+        "macro_f1_pct": 95.92,
+        "left_fist_ignored_rate_pct": null
+      }
+    }
+  }
+}

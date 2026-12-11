@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { APP_NAME, APP_TAGLINE } from '../config.js';
+import VocalSignLogo from './VocalSignLogo.jsx';
 
 const TABS = [
   { id: 'play', label: 'PLAY' },
@@ -35,7 +36,7 @@ export default function HardwareTopbar({
   return (
     <header className="hw-topbar">
       <div className="hw-brand">
-        <span className="hw-screw" aria-hidden="true" />
+        <VocalSignLogo size={34} />
         <div className="hw-brand-titles">
           <span className="hw-model-name">{APP_NAME}</span>
           <span className="hw-model-sub">{APP_TAGLINE}</span>
@@ -80,9 +81,8 @@ export default function HardwareTopbar({
           <div className="hw-led-item" title={`MIDI: ${midiName}`}>
             <span>MIDI</span>
             <span
-              className={`hw-led-dot ${
-                midiName && !midiName.startsWith('No') && isRunning ? 'on-amber' : ''
-              }`}
+              className={`hw-led-dot ${midiName && !midiName.startsWith('No') && isRunning ? 'on-amber' : ''
+                }`}
             />
           </div>
         </div>

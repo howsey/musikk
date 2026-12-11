@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- VocalSign Bird Mascot — Grooving / Singing (Flat Editorial Geometric Vector) -->
+  <!-- Floating Audio Wave Arcs -->
+  <path d="M30 66 C24 76, 24 88, 30 98" stroke="#97affd" stroke-width="4" stroke-linecap="round"/>
+  <path d="M170 58 C177 68, 177 82, 170 92" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
+  <!-- Musical Note -->
+  <path d="M158 34 L158 18 L172 14 L172 30" stroke="#97affd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="154" cy="35" r="4.5" fill="#97affd"/>
+  <circle cx="168" cy="31" r="4.5" fill="#97affd"/>
+  <g transform="rotate(-6 100 108) translate(0 -4)">
+    <!-- Tail -->
+    <path d="M52 134 L22 122 L32 138 L18 144 L48 152 Z" fill="#2f3a50"/>
+    <!-- Bouncing Legs -->
+    <path d="M84 156 L78 175 L68 176 M114 156 L122 174 L132 173" stroke="#ff9f43" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Headphone Band -->
+    <path d="M56 84 C56 32, 144 32, 144 84" stroke="#97affd" stroke-width="11" stroke-linecap="round"/>
+    <!-- Crest -->
+    <path d="M94 52 C88 34, 102 30, 103 48 C108 33, 120 38, 111 53 Z" fill="#191e2e"/>
+    <!-- Body -->
+    <path d="M54 104 C54 64, 76 48, 102 48 C130 48, 148 68, 148 104 C148 138, 128 162, 100 162 C72 162, 54 138, 54 104 Z" fill="#191e2e"/>
+    <!-- Belly -->
+    <path d="M74 114 C74 96, 88 88, 106 88 C126 88, 138 100, 138 122 C138 144, 122 158, 102 158 C84 158, 74 138, 74 114 Z" fill="#f4f1ea"/>
+    <!-- Raised Happy Wing -->
+    <path d="M40 94 C44 78, 66 82, 78 98 C86 110, 76 130, 56 128 C42 126, 36 110, 40 94 Z" fill="#2f3a50"/>
+    <path d="M49 99 L66 102 M48 108 L67 111 M52 117 L64 119" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>
+    <!-- Happy Singing Eyes (^ ^) -->
+    <path d="M87 82 C91 74, 101 74, 105 82" stroke="#f4f1ea" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M124 81 C128 74, 136 74, 140 81" stroke="#f4f1ea" stroke-width="4.2" stroke-linecap="round"/>
+    <!-- Open Singing Beak -->
+    <path d="M110 85 L136 90 L114 96 Z" fill="#ff9f43"/>
+    <path d="M112 95 L130 103 L112 106 Z" fill="#e07b22"/>
+    <path d="M113 94 L126 98 L113 102 Z" fill="#ff5e57"/>
+    <!-- Studio Earcups -->
+    <rect x="44" y="74" width="17" height="30" rx="8.5" fill="#ff9f43"/>
+    <rect x="48" y="81" width="5" height="16" rx="2.5" fill="#f4f1ea"/>
+    <rect x="139" y="74" width="16" height="28" rx="8" fill="#ff9f43"/>
+  </g>
+</svg>
