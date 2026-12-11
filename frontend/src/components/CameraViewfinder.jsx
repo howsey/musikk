@@ -38,6 +38,7 @@ export default function CameraViewfinder({
   leftHandInfo,
   rightHandInfo,
   rootNote,
+  isMuted,
   isSharp,
   chordQuality,
   cutoffHz,
@@ -50,19 +51,37 @@ export default function CameraViewfinder({
   const [hideHints, setHideHints] = useState(false);
 
   const rootHandTag = settings.swapHands ? 'R · ROOT' : 'L · ROOT';
-  const chordHandTag = settings.swapHands ? 'L · CHORD' : 'R · CHORD';
-  const qualityDisplay = isSharp
-    ? `${rootNote || ''}# ${QUALITY_LABELS[chordQuality] || 'maj'}`
-    : QUALITY_LABELS[chordQuality] || 'maj';
+  const chordHandTag = settings.swapHands ? 'L · CHORD / MUTE' : 'R · CHORD / MUTE';
+  const qualityDisplay = isMuted
+    ? 'DIAM (MUTE)'
+    : isSharp
+      ? `${rootNote || ''}# ${QUALITY_LABELS[chordQuality] || 'maj'}`
+      : QUALITY_LABELS[chordQuality] || 'maj';
 
-  const rootLocked = Boolean(rootNote) && leftHandInfo.stabCount >= 3;
+  const rootLocked = Boolean(rootNote) && leftHandInfo.stabCount >= 4;
   const rootStatusText = !leftHandInfo.detected
     ? 'Show hand'
-    : !rootNote
-      ? 'Stopped (Fist)'
+    : leftHandInfo.unassigned
+      ? leftHandInfo.gestureName?.includes('Kepalan')
+        ? 'Fist ignored'
+        : 'Hold (Invalid pose)'
       : rootLocked
         ? 'Locked'
-        : `Confirming ${leftHandInfo.stabCount}/3`;
+        : `Confirming ${leftHandInfo.stabCount}/4`;
+
+  const rightStatusText = !rightHandInfo.detected
+    ? isMuted
+      ? 'Muted (Right fist)'
+      : 'Held in memory'
+    : rightHandInfo.unrecognized
+      ? 'Hold (Invalid pose)'
+      : rightHandInfo.rawKey === 'OctUp'
+        ? `👍 Octave +1 (OCT ${octave})`
+        : rightHandInfo.rawKey === 'OctDown'
+          ? `👎 Octave -1 (OCT ${octave})`
+          : isMuted || rightHandInfo.rawKey === 'REST'
+            ? 'Right fist = Mute'
+            : `Tone ${(cutoffHz / 1000).toFixed(1)}kHz`;
 
   return (
     <section className="hw-module hw-camera-bezel" aria-label="Camera hand tracking stage">
@@ -78,8 +97,8 @@ export default function CameraViewfinder({
           <div className={`hand-readout-pill root-pill ${leftHandInfo.detected ? 'is-seen' : ''}`}>
             <ConfidenceRing
               count={leftHandInfo.detected ? leftHandInfo.stabCount : 0}
-              total={3}
-              color={rootNote ? '#97affd' : '#ff5e57'}
+              total={4}
+              color={leftHandInfo.unassigned ? '#8592ab' : '#97affd'}
             />
             <div className="hr-body">
               <div className="hr-tag">
@@ -87,14 +106,27 @@ export default function CameraViewfinder({
                 <span>{rootHandTag}</span>
               </div>
               <div className="hr-main">
-                <strong className="hr-value mono-val">{rootNote || 'STOP'}</strong>
+                <strong className="hr-value mono-val">{rootNote || '—'}</strong>
                 <span className="hr-state">{rootStatusText}</span>
               </div>
             </div>
           </div>
 
-          {/* Chord Hand Readout (Amber + Square Joint Icon) */}
+          {/* Chord & Mute Hand Readout (Amber + Square Joint Icon) */}
           <div className={`hand-readout-pill chord-pill ${rightHandInfo.detected ? 'is-seen' : ''}`}>
+            <ConfidenceRing
+              count={rightHandInfo.detected ? rightHandInfo.stabCount || 0 : 0}
+              total={4}
+              color={
+                rightHandInfo.unrecognized
+                  ? '#8592ab'
+                  : rightHandInfo.rawKey === 'OctUp' || rightHandInfo.rawKey === 'OctDown'
+                    ? '#97affd'
+                    : isMuted
+                      ? '#ff5e57'
+                      : '#ff9f43'
+              }
+            />
             <div className="hr-body">
               <div className="hr-tag">
                 <span className="joint-shape square" aria-hidden="true" />
@@ -102,9 +134,7 @@ export default function CameraViewfinder({
               </div>
               <div className="hr-main">
                 <strong className="hr-value mono-val">{qualityDisplay}</strong>
-                <span className="hr-state">
-                  {rightHandInfo.detected ? `Tone ${(cutoffHz / 1000).toFixed(1)}kHz` : 'Held in memory'}
-                </span>
+                <span className="hr-state">{rightStatusText}</span>
               </div>
             </div>
           </div>
@@ -171,7 +201,7 @@ export default function CameraViewfinder({
                       {settings.swapHands ? 'RIGHT HAND' : 'LEFT HAND'} · ROOT NOTE
                     </span>
                     <div className="hw-zone-title">Raise 1–5 fingers for C – G</div>
-                    <div className="hw-zone-sub">Thumb = A · Thumb+Index = B · Fist = Stop</div>
+                    <div className="hw-zone-sub">Thumb = A · Thumb+Index = B (Left fist ignored)</div>
                   </div>
 
                   <div className="hw-standby-mascot">
@@ -185,10 +215,10 @@ export default function CameraViewfinder({
                   <div className="hw-zone-box right">
                     <span className="hw-zone-tag">
                       <span className="joint-shape square" aria-hidden="true" />{' '}
-                      {settings.swapHands ? 'LEFT HAND' : 'RIGHT HAND'} · CHORD &amp; TONE
+                      {settings.swapHands ? 'LEFT HAND' : 'RIGHT HAND'} · 11 CHORD, MUTE &amp; OCT
                     </span>
-                    <div className="hw-zone-title">1 = Major · 3 = Minor · 4 = Maj7</div>
-                    <div className="hw-zone-sub">Move hand higher or lower to shape tone</div>
+                    <div className="hw-zone-title">Fist = Diam · 1 Maj · 2 Min · 3 Dom7</div>
+                    <div className="hw-zone-sub">+Thumb = # · Shaka 🤙 = Sus4 · 👍/👎 = Oct ±1</div>
                   </div>
                 </div>
 
@@ -219,8 +249,9 @@ export default function CameraViewfinder({
       {!hideHints && (
         <div className="hw-hint-bar">
           <span>
-            <strong>Tip:</strong> Make a fist with your {settings.swapHands ? 'right' : 'left'} hand to
-            stop sound · Press <kbd>1</kbd>–<kbd>7</kbd> on your keyboard anytime to play C–B.
+            <strong>Mirror Mode:</strong> Make a fist with your{' '}
+            <strong>{settings.swapHands ? 'left' : 'right'} hand</strong> to stop (Diam) · Shaka 🤙 =
+            Sus4 · 👍 / 👎 = Oct +1 / -1 · Keys <kbd>1</kbd>–<kbd>7</kbd> play C–B.
           </span>
           <button
             type="button"

@@ -76,27 +76,34 @@ export const DEFAULT_SOUND = { type: 'builtin', id: 'ambient_pad' };
 
 export const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
-// Keyboard play mode: Q W E R T map to the same chord types as the right hand.
+// Keyboard play mode: Q-I map to the 8 chord classes on the mirrored right hand (0 / Space = Diam).
 export const QUALITY_KEYS = {
   q: { quality: 'Major', isSharp: false },
-  w: { quality: 'Major', isSharp: true },
-  e: { quality: 'Minor', isSharp: false },
+  w: { quality: 'Minor', isSharp: false },
+  e: { quality: 'Dom7', isSharp: false },
   r: { quality: 'Maj7', isSharp: false },
-  t: { quality: 'Min7', isSharp: false }
+  t: { quality: 'Min7', isSharp: false },
+  y: { quality: 'Major', isSharp: true },
+  u: { quality: 'Minor', isSharp: true },
+  i: { quality: 'Sus4', isSharp: false }
 };
 
 export const QUALITY_LABELS = {
   Major: 'maj',
   Minor: 'min',
+  Dom7: '7',
   Maj7: 'maj7',
-  Min7: 'min7'
+  Min7: 'min7',
+  Sus4: 'sus4'
 };
 
 export const QUALITY_WORDS = {
   Major: 'major',
   Minor: 'minor',
+  Dom7: 'dominant 7',
   Maj7: 'major 7',
-  Min7: 'minor 7'
+  Min7: 'minor 7',
+  Sus4: 'sus4'
 };
 
 export const SOUND_COLORS = [

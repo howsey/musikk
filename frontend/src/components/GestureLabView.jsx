@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 const LEFT_GESTURE_ROWS = [
-  { key: 'REST', fingers: 'Fist (0 fingers)', keyHint: '0', label: 'Stop sound', isRest: true },
   { key: 'C', fingers: '1 finger (Index)', keyHint: '1', label: 'C' },
   { key: 'D', fingers: '2 fingers (Index + Middle)', keyHint: '2', label: 'D' },
   { key: 'E', fingers: '3 fingers (Index + Mid + Ring)', keyHint: '3', label: 'E' },
@@ -12,19 +11,23 @@ const LEFT_GESTURE_ROWS = [
 ];
 
 const RIGHT_GESTURE_ROWS = [
-  { key: 'Major', fingers: '1 finger (Index)', keyHint: 'Q', label: 'Major (bright, happy)' },
-  { key: 'Sharp', fingers: '2 fingers (Index + Middle)', keyHint: 'W', label: 'Sharp # (raise root +1 semitone)' },
-  { key: 'Minor', fingers: '3 fingers', keyHint: 'E', label: 'Minor (warm, moody)' },
-  { key: 'Maj7', fingers: '4 fingers (No thumb)', keyHint: 'R', label: 'Major 7 (jazzy, dreamy)' },
-  { key: 'Min7', fingers: '5 fingers (Open hand)', keyHint: 'T', label: 'Minor 7 (neo-soul, smooth)' }
+  { key: 'REST', fingers: '✊ Closed Fist (0 fingers)', keyHint: '0 / Space', label: 'Diam (Mute sound)', isRest: true },
+  { key: 'Major', fingers: '☝️ 1 finger (Index)', keyHint: 'Q', label: 'Major (bright, happy)' },
+  { key: 'Minor', fingers: '✌️ 2 fingers (Index + Middle)', keyHint: 'W', label: 'Minor (warm, moody)' },
+  { key: 'Dom7', fingers: '🤟 3 fingers (Idx + Mid + Ring)', keyHint: 'E', label: 'Dominant 7 (blues / tension)' },
+  { key: 'Maj7', fingers: '🖖 4 fingers (No thumb)', keyHint: 'R', label: 'Major 7 (jazzy, dreamy)' },
+  { key: 'Min7', fingers: '🖐️ 5 fingers (Open hand)', keyHint: 'T', label: 'Minor 7 (neo-soul, smooth)' },
+  { key: 'SharpMaj', fingers: '👆👍 Thumb + 1 finger (Index)', keyHint: 'Y', label: '# Major (root +1 semitone)' },
+  { key: 'SharpMin', fingers: '👍✌️ Thumb + 2 fingers', keyHint: 'U', label: '# Minor (e.g. F#m, C#m)' },
+  { key: 'Sus4', fingers: '🤙 Shaka (Thumb + Pinky)', keyHint: 'I', label: 'Sus4 (suspended, cinematic)' }
 ];
 
 const CHALLENGES = [
   { title: 'Play C Major', root: 'C', qualityKey: 'Major', leftHint: '1 finger (Index)', rightHint: '1 finger (Index)' },
-  { title: 'Play D Minor', root: 'D', qualityKey: 'Minor', leftHint: '2 fingers (Index + Mid)', rightHint: '3 fingers' },
-  { title: 'Play F Major 7', root: 'F', qualityKey: 'Maj7', leftHint: '4 fingers (no thumb)', rightHint: '4 fingers' },
-  { title: 'Play A Minor 7', root: 'A', qualityKey: 'Min7', leftHint: 'Thumb only', rightHint: '5 fingers (open hand)' },
-  { title: 'Stop the sound', root: null, qualityKey: null, leftHint: 'Make a closed fist', rightHint: 'Any' }
+  { title: 'Play D Minor', root: 'D', qualityKey: 'Minor', leftHint: '2 fingers (Index + Mid)', rightHint: '2 fingers (Index + Mid)' },
+  { title: 'Play F# Minor', root: 'F', qualityKey: 'SharpMin', leftHint: '4 fingers (no thumb)', rightHint: 'Thumb + 2 fingers (👍✌️)' },
+  { title: 'Play G Sus4 (Shaka)', root: 'G', qualityKey: 'Sus4', leftHint: '5 fingers (open hand)', rightHint: 'Shaka (Thumb + Pinky 🤙)' },
+  { title: 'Mute / Diam with Right Fist', root: null, qualityKey: 'REST', leftHint: 'Any (Left fist ignored)', rightHint: 'Closed fist (0 fingers ✊)' }
 ];
 
 export default function GestureLabView({
@@ -37,7 +40,7 @@ export default function GestureLabView({
   const [challengeIdx, setChallengeIdx] = useState(0);
   const challenge = CHALLENGES[challengeIdx];
 
-  const rootMatch = challenge.root === null ? rootNote === null : rootNote === challenge.root;
+  const rootMatch = challenge.root === null ? true : rootNote === challenge.root;
   const qualityMatch = challenge.qualityKey === null ? true : activeQualityKey === challenge.qualityKey;
   const challengeDone = rootMatch && qualityMatch;
 
@@ -78,22 +81,53 @@ export default function GestureLabView({
           <div className="hw-module-header">
             <span className="hw-section-title">
               <span className="joint-shape circle" aria-hidden="true" />{' '}
-              {swapHands ? 'RIGHT' : 'LEFT'} HAND · ROOT NOTE
+              {swapHands ? 'RIGHT' : 'LEFT'} HAND · 7 ROOT NOTES (FIST IGNORED)
             </span>
-            <span className="hw-section-tag mono-val">CLICK OR PRESS 0–7</span>
+            <span className="hw-section-tag mono-val">CLICK OR PRESS 1–7</span>
           </div>
           <div className="hw-map-list">
             {LEFT_GESTURE_ROWS.map((row) => {
-              const isMatched =
-                (!rootNote && row.key === 'REST') || (rootNote && row.key === rootNote);
+              const isMatched = rootNote === row.key && activeQualityKey !== 'REST';
+              return (
+                <button
+                  key={row.key}
+                  type="button"
+                  className={`hw-map-row clickable-row ${isMatched ? 'matched-left' : ''}`}
+                  onClick={() => onTriggerPracticeChord(row.key, undefined)}
+                >
+                  <span className="map-name">{row.fingers}</span>
+                  <span className="map-vec mono-val">Key {row.keyHint}</span>
+                  <span className="map-target mono-val">{row.label}</span>
+                </button>
+              );
+            })}
+            <div className="hw-map-row" aria-label="Left hand fist ignored">
+              <span className="map-name">Closed Fist (0 fingers)</span>
+              <span className="map-vec mono-val">Unassigned</span>
+              <span className="map-target mono-val">Ignored (No Class)</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="hw-module hw-pad">
+          <div className="hw-module-header">
+            <span className="hw-section-title">
+              <span className="joint-shape square" aria-hidden="true" />{' '}
+              {swapHands ? 'LEFT' : 'RIGHT'} HAND · 11 CHORD, MUTE &amp; OCTAVE CLASSES
+            </span>
+            <span className="hw-section-tag mono-val">FIST = DIAM · Q–I</span>
+          </div>
+          <div className="hw-map-list">
+            {RIGHT_GESTURE_ROWS.map((row) => {
+              const isMatched = activeQualityKey === row.key;
               return (
                 <button
                   key={row.key}
                   type="button"
                   className={`hw-map-row clickable-row ${
-                    isMatched ? (row.isRest ? 'matched-rest' : 'matched-left') : ''
+                    isMatched ? (row.isRest ? 'matched-rest' : 'matched-right') : ''
                   }`}
-                  onClick={() => onTriggerPracticeChord(row.key === 'REST' ? null : row.key, undefined)}
+                  onClick={() => onTriggerPracticeChord(undefined, row.key)}
                 >
                   <span className="map-name">{row.fingers}</span>
                   <span className="map-vec mono-val">Key {row.keyHint}</span>
@@ -103,33 +137,16 @@ export default function GestureLabView({
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        <section className="hw-module hw-pad">
-          <div className="hw-module-header">
-            <span className="hw-section-title">
-              <span className="joint-shape square" aria-hidden="true" />{' '}
-              {swapHands ? 'LEFT' : 'RIGHT'} HAND · CHORD TYPE
-            </span>
-            <span className="hw-section-tag mono-val">CLICK OR PRESS Q–T</span>
-          </div>
-          <div className="hw-map-list">
-            {RIGHT_GESTURE_ROWS.map((row) => {
-              const isMatched = activeQualityKey === row.key;
-              return (
-                <button
-                  key={row.key}
-                  type="button"
-                  className={`hw-map-row clickable-row ${isMatched ? 'matched-right' : ''}`}
-                  onClick={() => onTriggerPracticeChord(undefined, row.key)}
-                >
-                  <span className="map-name">{row.fingers}</span>
-                  <span className="map-vec mono-val">Key {row.keyHint}</span>
-                  <span className="map-target mono-val">{row.label}</span>
-                </button>
-              );
-            })}
+            <div className="hw-map-row" aria-label="Thumbs up octave up">
+              <span className="map-name">👍 Thumbs Up (1-Frame)</span>
+              <span className="map-vec mono-val">Static</span>
+              <span className="map-target mono-val">Octave +1 (Up)</span>
+            </div>
+            <div className="hw-map-row" aria-label="Thumbs down octave down">
+              <span className="map-name">👎 Thumbs Down (1-Frame)</span>
+              <span className="map-vec mono-val">Static</span>
+              <span className="map-target mono-val">Octave -1 (Down)</span>
+            </div>
           </div>
         </section>
       </div>

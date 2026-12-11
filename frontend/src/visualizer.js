@@ -36,13 +36,14 @@ export class Visualizer {
   }
 
   // hands: [{ role: 'root' | 'chord', landmarks }]
+  // MediaPipe selfieMode: true outputs mirrored x matching CSS scaleX(-1)
   render(hands) {
     if (!this.ctx) return;
     this.clear();
     if (!hands) return;
     const { width, height } = this.canvas;
     for (const hand of hands) {
-      const pts = hand.landmarks.map((p) => ({ x: (1 - p.x) * width, y: p.y * height }));
+      const pts = hand.landmarks.map((p) => ({ x: p.x * width, y: p.y * height }));
       this.drawHand(pts, hand.role === 'root');
     }
   }

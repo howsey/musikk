@@ -17,8 +17,19 @@ const SEMITONE_TO_NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 
 export const CHORD_INTERVALS = {
   'Major': [0, 4, 7],           // Root, Maj3rd, 5th
   'Minor': [0, 3, 7],           // Root, Min3rd, 5th
+  'Dom7':  [0, 4, 7, 10],       // Root, Maj3rd, 5th, Min7th (dominant)
   'Maj7':  [0, 4, 7, 11],       // Root, Maj3rd, 5th, Maj7th
   'Min7':  [0, 3, 7, 10],       // Root, Min3rd, 5th, Min7th
+  'Sus4':  [0, 5, 7],           // Root, 4th, 5th
+};
+
+const CHORD_SUFFIX = {
+  'Major': '',
+  'Minor': 'm',
+  'Dom7': '7',
+  'Maj7': 'maj7',
+  'Min7': 'm7',
+  'Sus4': 'sus4',
 };
 
 /**
@@ -67,7 +78,7 @@ export function getChordNotes(root, isSharp, quality, baseOctave = 3) {
   }
 
   return {
-    chordName: `${actualRoot} ${quality}`,
+    chordName: `${actualRoot}${CHORD_SUFFIX[quality] ?? ` ${quality}`}`,
     actualRoot,
     quality,
     notes: chordNotes
