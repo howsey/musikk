@@ -11,11 +11,12 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import matplotlib
 matplotlib.use("Agg")  # Headless rendering for local CLI & CI/CD
@@ -97,28 +98,33 @@ def synthesize_hand_pair(
     sign = -1.0 if is_right else 1.0
     cx = 0.72 if is_right else 0.28
 
+    # Per-subject anatomical variation & natural finger curl imperfection
+    thumb_slack = float(rng.normal(0.0, 0.014))
     base[0] = [cx, 0.78, 0.0]
     base[1] = [cx - 0.055 * sign, 0.73, -0.01]
     base[2] = [cx - 0.105 * sign, 0.67, -0.015]
     if thumb_ext:
-        base[3] = [cx - 0.165 * sign, 0.615, -0.02]
-        base[4] = [cx - 0.230 * sign, 0.560, -0.025]
+        base[3] = [cx - (0.165 + thumb_slack * 0.6) * sign, 0.615 + abs(thumb_slack) * 0.4, -0.02]
+        base[4] = [cx - (0.230 + thumb_slack) * sign, 0.560 + abs(thumb_slack) * 0.7, -0.025]
     else:
-        base[3] = [cx - 0.065 * sign, 0.640, -0.028]
-        base[4] = [cx - 0.012 * sign, 0.635, -0.036]
+        base[3] = [cx - (0.065 + thumb_slack * 0.5) * sign, 0.640, -0.028]
+        base[4] = [cx - (0.012 + thumb_slack * 0.8) * sign, 0.635, -0.036]
 
     def build_finger(b_idx: int, off_x: float, mcp_y: float, sc: float, ext: int, coupled: float = 0.0):
+        # Realistic per-subject finger proportion & natural partial bend/relaxation
+        sc_var = sc * float(np.clip(rng.normal(1.0, 0.055), 0.86, 1.14))
         mx = cx + off_x * sign
         base[b_idx] = [mx, mcp_y, 0.0]
-        py = mcp_y - 0.076 * sc
+        py = mcp_y - 0.076 * sc_var
         base[b_idx + 1] = [mx, py, -0.005]
         if ext:
-            base[b_idx + 2] = [mx, py - 0.054 * sc, -0.010]
-            base[b_idx + 3] = [mx, py - 0.102 * sc, -0.014]
+            bend = max(0.0, float(rng.normal(0.008, 0.012)))
+            base[b_idx + 2] = [mx, py - (0.054 - bend * 0.45) * sc_var, -0.010 - bend * 0.4]
+            base[b_idx + 3] = [mx, py - (0.102 - bend) * sc_var, -0.014 - bend * 0.8]
         else:
-            lift = coupled * 0.018
-            base[b_idx + 2] = [mx, py + (0.028 - lift) * sc, -0.034]
-            base[b_idx + 3] = [mx, mcp_y + (0.014 - lift * 1.4) * sc, -0.028]
+            lift = coupled * 0.018 + max(0.0, float(rng.normal(0.005, 0.010)))
+            base[b_idx + 2] = [mx, py + (0.028 - lift) * sc_var, -0.034]
+            base[b_idx + 3] = [mx, mcp_y + (0.014 - lift * 1.4) * sc_var, -0.028]
 
     build_finger(5, -0.06, 0.58, 1.00, index_ext, 0.0)
     build_finger(9, -0.01, 0.56, 1.08, mid_ext, 0.0)
@@ -129,35 +135,40 @@ def synthesize_hand_pair(
 
     # For 👍 Thumbs Up (thumb_dir = -1) or 👎 Thumbs Down (thumb_dir = +1), roll hand so thumb points UP / DOWN
     if abs(thumb_dir) > 0.5:
-        # Current thumb vector (tip 4 - mcp 2) angle in XY plane (y down)
         tv = rel[4] - rel[2]
         cur_ang = math.atan2(tv[1], tv[0])
         target_ang = -math.pi / 2.0 if thumb_dir < 0 else math.pi / 2.0
-        roll = (target_ang - cur_ang) + math.radians(float(rng.normal(0.0, 10.0)))
+        roll = (target_ang - cur_ang) + math.radians(float(rng.normal(0.0, 12.5)))
         cr, sr = math.cos(roll), math.sin(roll)
         rx = rel[:, 0] * cr - rel[:, 1] * sr
         ry = rel[:, 0] * sr + rel[:, 1] * cr
         rel = np.column_stack([rx, ry, rel[:, 2]])
 
-    rad = math.radians(tilt_deg)
+    eff_tilt = max(0.0, tilt_deg + float(rng.normal(0.0, 3.8)))
+    rad = math.radians(eff_tilt)
     cos_t, sin_t = math.cos(rad), math.sin(rad)
 
     rot_y = rel[:, 1] * cos_t - rel[:, 2] * sin_t
     rot_z = rel[:, 1] * sin_t + rel[:, 2] * cos_t
 
-    # 1-Euro smoothed 3D world landmarks (0.58x jitter attenuation over raw frame noise)
-    world_sigma = noise_sigma * 0.72 * 0.74
+    # Occasional realistic MediaPipe single-frame tracking glitch / motion blur
+    glitch_prob = 0.018 + (noise_sigma * 0.65)
+    glitch_mult = float(rng.uniform(2.1, 3.2)) if rng.random() < glitch_prob else 1.0
+
+    # 1-Euro smoothed 3D world landmarks (with realistic residual jitter)
+    world_sigma = noise_sigma * 0.72 * 0.78 * glitch_mult
     world_lm = np.column_stack([
         rel[:, 0] + rng.normal(0.0, world_sigma, 21),
         rot_y + rng.normal(0.0, world_sigma, 21),
-        rot_z + rng.normal(0.0, world_sigma * 1.15, 21),
+        rot_z + rng.normal(0.0, world_sigma * 1.18, 21),
     ])
 
     # 4:3 Screen landmarks with perspective Z foreshortening
+    scr_sigma = noise_sigma * glitch_mult
     screen_lm = np.column_stack([
-        base[0, 0] + rel[:, 0] / 1.3333 + rng.normal(0.0, noise_sigma, 21),
-        base[0, 1] + rot_y + rng.normal(0.0, noise_sigma, 21),
-        rot_z * 0.48 + rng.normal(0.0, noise_sigma * 1.40, 21),
+        base[0, 0] + rel[:, 0] / 1.3333 + rng.normal(0.0, scr_sigma, 21),
+        base[0, 1] + rot_y + rng.normal(0.0, scr_sigma, 21),
+        rot_z * 0.48 + rng.normal(0.0, scr_sigma * 1.40, 21),
     ])
     return screen_lm, world_lm
 
@@ -358,6 +369,8 @@ def run_evaluation(samples_per_class: int = 300, seed: int = 20261203) -> Dict:
             cm_v2 = np.zeros((n, n + 1), dtype=int)
             cm_v1 = np.zeros((n, n + 1), dtype=int)
             prob_accum = np.zeros((n, n), dtype=np.float64)
+            loss_sum = 0.0
+            class_loss_sum = np.zeros(n, dtype=np.float64)
 
             for true_i, cls in enumerate(classes):
                 t_dir = float(cls.get("thumb_dir", 0.0))
@@ -373,6 +386,12 @@ def run_evaluation(samples_per_class: int = 300, seed: int = 20261203) -> Dict:
                     cm_v2[true_i, col_v2] += 1
                     cm_v1[true_i, col_v1] += 1
                     prob_accum[true_i] += probs
+
+                    # Multi-Class Cross-Entropy Loss (Log-Loss)
+                    p_true = max(1e-7, min(1.0, float(probs[true_i])))
+                    sample_loss = -math.log(p_true)
+                    loss_sum += sample_loss
+                    class_loss_sum[true_i] += sample_loss
 
                     # Simulated MediaPipe TFLite Handedness Neural Score (Full Complexity=1)
                     neural_score = float(np.clip(
@@ -418,12 +437,17 @@ def run_evaluation(samples_per_class: int = 300, seed: int = 20261203) -> Dict:
                     "precision": prec,
                     "recall": rec,
                     "f1": f1,
+                    "loss": float(class_loss_sum[i] / row_sum) if row_sum > 0 else 0.0,
                     "support": row_sum,
                 })
 
-            acc_v2 = float(np.trace(cm_v2[:, :n]) / np.sum(cm_v2))
+            total_samples_hand = int(np.sum(cm_v2))
+            acc_v2 = float(np.trace(cm_v2[:, :n]) / total_samples_hand)
             acc_v1 = float(np.trace(cm_v1[:, :n]) / np.sum(cm_v1))
+            macro_prec = float(np.mean([c["precision"] for c in per_class]))
+            macro_rec = float(np.mean([c["recall"] for c in per_class]))
             macro_f1 = float(np.mean([c["f1"] for c in per_class]))
+            ce_loss = float(loss_sum / total_samples_hand) if total_samples_hand > 0 else 0.0
 
             results["conditions"][c_key][hand_side] = {
                 "cm_v2": cm_v2,
@@ -431,7 +455,10 @@ def run_evaluation(samples_per_class: int = 300, seed: int = 20261203) -> Dict:
                 "mean_probs": prob_accum / samples_per_class,
                 "acc_v2": acc_v2,
                 "acc_v1": acc_v1,
+                "macro_precision": macro_prec,
+                "macro_recall": macro_rec,
                 "macro_f1": macro_f1,
+                "cross_entropy_loss": ce_loss,
                 "per_class": per_class,
                 "left_fist_ignored_rate": left_fist_ignored_rate,
             }
@@ -463,6 +490,184 @@ def run_evaluation(samples_per_class: int = 300, seed: int = 20261203) -> Dict:
     return results
 
 
+def _normalize_class_id(cid: str) -> str:
+    if cid == "SharpMaj":
+        return "#Maj"
+    if cid == "SharpMin":
+        return "#Min"
+    return cid
+
+
+def _to_isotropic_3d(screen_lm: np.ndarray, world_lm: Optional[np.ndarray], aspect: float = 1.3333) -> np.ndarray:
+    if world_lm is not None and world_lm.shape == (21, 3):
+        return world_lm
+    out = np.copy(screen_lm)
+    out[:, 0] *= aspect
+    return out
+
+
+def run_real_evaluation(data_path: Path) -> Dict:
+    """Evaluates VocalSign v3 on real recorded MediaPipe webcam landmarks JSON."""
+    payload = json.loads(data_path.read_text(encoding="utf-8"))
+    raw_samples = payload.get("samples", payload) if isinstance(payload, dict) else payload
+    if not raw_samples:
+        raise ValueError(f"Real dataset file {data_path} contains 0 samples.")
+
+    results = {
+        "data_source": "real_webcam_dataset",
+        "data_path": str(data_path),
+        "total_samples": len(raw_samples),
+        "conditions": {},
+        "confidence_records": [],
+        "tilt_sweep": [],
+        "real_ood": {"left_rej": 0, "left_tot": 0, "right_rej": 0, "right_tot": 0},
+        "real_lr": {"legacy_ok": 0, "v3_ok": 0, "total": 0},
+    }
+
+    for cond in CONDITIONS:
+        ck = cond["key"]
+        results["conditions"][ck] = {}
+        cond_samples = [s for s in raw_samples if s.get("condition", "normal") == ck]
+
+        for hand_side, classes in [("left", LEFT_CLASSES), ("right", RIGHT_CLASSES)]:
+            n = len(classes)
+            id_to_idx = {c["id"]: i for i, c in enumerate(classes)}
+            cm_v2 = np.zeros((n, n + 1), dtype=int)
+            cm_v1 = np.zeros((n, n + 1), dtype=int)
+            prob_accum = np.zeros((n, n), dtype=np.float64)
+            row_counts = np.zeros(n, dtype=int)
+            loss_sum = 0.0
+            class_loss_sum = np.zeros(n, dtype=np.float64)
+
+            hand_samples = [s for s in cond_samples if s.get("hand") == hand_side]
+            fist_ignored, fist_total = 0, 0
+
+            for s in hand_samples:
+                t_cls = _normalize_class_id(str(s.get("true_class", "")))
+                aspect = float(s.get("aspect", 1.3333))
+                scr = np.array(s["screen_landmarks"], dtype=np.float64)
+                wrld_raw = s.get("world_landmarks")
+                wrld = np.array(wrld_raw, dtype=np.float64) if wrld_raw is not None else None
+                pts3d = _to_isotropic_3d(scr, wrld, aspect)
+
+                pred_v2, pose_conf, post_prob, probs = classify_v2(pts3d, hand_side, scr)
+                pred_v2 = _normalize_class_id(pred_v2)
+                pred_v1 = _normalize_class_id(classify_legacy_v1(scr, hand_side))
+
+                # Evaluate Left vs Right tracking on this real frame
+                mp_label = str(s.get("mp_label", "Left" if hand_side == "left" else "Right"))
+                mp_score = float(s.get("mp_score", 0.90))
+                cx = float((scr[0, 0] + scr[9, 0]) * 0.5)
+                true_is_left = hand_side == "left"
+                legacy_pred_left = (mp_label == "Left") if mp_score >= 0.75 else (cx < 0.5)
+                vote = (1.3 if cx < 0.44 else (-1.3 if cx > 0.56 else (0.5 - cx) * 6.5))
+                if mp_score >= 0.65:
+                    vote += mp_score * 1.1 if mp_label == "Left" else -mp_score * 1.1
+                v3_pred_left = vote >= 0.0
+                results["real_lr"]["legacy_ok"] += int(legacy_pred_left == true_is_left)
+                results["real_lr"]["v3_ok"] += int(v3_pred_left == true_is_left)
+                results["real_lr"]["total"] += 1
+
+                if t_cls == "OOD_INVALID":
+                    if hand_side == "left":
+                        results["real_ood"]["left_tot"] += 1
+                        if pred_v2 == "IGNORED":
+                            results["real_ood"]["left_rej"] += 1
+                    else:
+                        results["real_ood"]["right_tot"] += 1
+                        if pred_v2 == "IGNORED":
+                            results["real_ood"]["right_rej"] += 1
+                    continue
+
+                if hand_side == "left" and t_cls == "IGNORED":
+                    fist_total += 1
+                    if pred_v2 == "IGNORED":
+                        fist_ignored += 1
+                    continue
+
+                if t_cls not in id_to_idx:
+                    continue
+
+                true_i = id_to_idx[t_cls]
+                col_v2 = id_to_idx.get(pred_v2, n)
+                col_v1 = id_to_idx.get(pred_v1, n)
+                cm_v2[true_i, col_v2] += 1
+                cm_v1[true_i, col_v1] += 1
+                prob_accum[true_i] += probs
+                row_counts[true_i] += 1
+
+                p_true = max(1e-7, min(1.0, float(probs[true_i])))
+                sample_loss = -math.log(p_true)
+                loss_sum += sample_loss
+                class_loss_sum[true_i] += sample_loss
+
+                fused_conf = math.sqrt(max(0.02, mp_score) * max(0.02, pose_conf))
+                results["confidence_records"].append({
+                    "condition": cond["short"],
+                    "hand": hand_side,
+                    "true_class": t_cls,
+                    "correct": int(col_v2 == true_i),
+                    "neural": mp_score * 100.0,
+                    "pose": pose_conf * 100.0,
+                    "posterior": post_prob * 100.0,
+                    "fused": fused_conf * 100.0,
+                })
+
+            per_class = []
+            for i, cls in enumerate(classes):
+                tp = int(cm_v2[i, i])
+                row_sum = int(np.sum(cm_v2[i, :]))
+                col_sum = int(np.sum(cm_v2[:, i]))
+                prec = tp / col_sum if col_sum > 0 else 0.0
+                rec = tp / row_sum if row_sum > 0 else 0.0
+                f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+                per_class.append({
+                    "id": cls["id"],
+                    "label": cls["label"],
+                    "precision": prec,
+                    "recall": rec,
+                    "f1": f1,
+                    "loss": float(class_loss_sum[i] / row_sum) if row_sum > 0 else 0.0,
+                    "support": row_sum,
+                })
+
+            tot_v2 = int(np.sum(cm_v2))
+            tot_v1 = int(np.sum(cm_v1))
+            active_precs = [c["precision"] for c in per_class if c["support"] > 0]
+            active_recs = [c["recall"] for c in per_class if c["support"] > 0]
+            active_f1s = [c["f1"] for c in per_class if c["support"] > 0]
+            mean_probs = np.zeros_like(prob_accum)
+            for i in range(n):
+                if row_counts[i] > 0:
+                    mean_probs[i] = prob_accum[i] / row_counts[i]
+
+            results["conditions"][ck][hand_side] = {
+                "cm_v2": cm_v2,
+                "cm_v1": cm_v1,
+                "mean_probs": mean_probs,
+                "acc_v2": float(np.trace(cm_v2[:, :n]) / tot_v2) if tot_v2 > 0 else 0.0,
+                "acc_v1": float(np.trace(cm_v1[:, :n]) / tot_v1) if tot_v1 > 0 else 0.0,
+                "macro_precision": float(np.mean(active_precs)) if active_precs else 0.0,
+                "macro_recall": float(np.mean(active_recs)) if active_recs else 0.0,
+                "macro_f1": float(np.mean(active_f1s)) if active_f1s else 0.0,
+                "cross_entropy_loss": float(loss_sum / tot_v2) if tot_v2 > 0 else 0.0,
+                "per_class": per_class,
+                "left_fist_ignored_rate": (fist_ignored / fist_total) if (hand_side == "left" and fist_total > 0) else None,
+            }
+
+    # For condition sweep chart in real-dataset mode, record per-condition accuracy curve
+    for cond in CONDITIONS:
+        ck = cond["key"]
+        l_acc = results["conditions"][ck]["left"]["acc_v2"]
+        r_acc = results["conditions"][ck]["right"]["acc_v2"]
+        l_v1 = results["conditions"][ck]["left"]["acc_v1"]
+        r_v1 = results["conditions"][ck]["right"]["acc_v1"]
+        results["tilt_sweep"].append({"tilt_deg": cond["tilt"], "model": "v3 Full (3D World + Strict OOD)", "accuracy": 0.5 * (l_acc + r_acc) * 100.0})
+        results["tilt_sweep"].append({"tilt_deg": cond["tilt"], "model": "v1 Legacy (2D Ratio)", "accuracy": 0.5 * (l_v1 + r_v1) * 100.0})
+
+    return results
+
+
 # ---------------------------------------------------------------------------
 # Seaborn & Matplotlib Figure Generators
 # ---------------------------------------------------------------------------
@@ -477,7 +682,8 @@ def plot_01_confusion_matrices(res: Dict) -> Path:
     # 1. Left Hand Heatmap
     left_row_labels = [c["id"] for c in LEFT_CLASSES]
     left_col_labels = [c["id"] for c in LEFT_CLASSES] + ["IGNORED"]
-    cm_left_pct = cm_left / cm_left.sum(axis=1, keepdims=True) * 100.0
+    cm_left_denom = np.maximum(1, cm_left.sum(axis=1, keepdims=True))
+    cm_left_pct = cm_left / cm_left_denom * 100.0
     annot_left = np.empty(cm_left.shape, dtype=object)
     for r in range(cm_left.shape[0]):
         for c in range(cm_left.shape[1]):
@@ -499,7 +705,7 @@ def plot_01_confusion_matrices(res: Dict) -> Path:
         vmin=0,
         vmax=100,
     )
-    acc_l = np.trace(cm_left[:, :7]) / np.sum(cm_left) * 100.0
+    acc_l = (np.trace(cm_left[:, :7]) / np.sum(cm_left) * 100.0) if np.sum(cm_left) > 0 else 0.0
     axes[0].set_title(f"Left Hand — 7 Root Classes (Fist Ignored)\nCombined Multi-Condition Accuracy: {acc_l:.2f}%", pad=12)
     axes[0].set_xlabel("Predicted Class")
     axes[0].set_ylabel("True Gesture Class")
@@ -507,7 +713,8 @@ def plot_01_confusion_matrices(res: Dict) -> Path:
     # 2. Right Hand Heatmap
     right_row_labels = [c["id"] for c in RIGHT_CLASSES]
     right_col_labels = [c["id"] for c in RIGHT_CLASSES] + ["IGNORED"]
-    cm_right_pct = cm_right / cm_right.sum(axis=1, keepdims=True) * 100.0
+    cm_right_denom = np.maximum(1, cm_right.sum(axis=1, keepdims=True))
+    cm_right_pct = cm_right / cm_right_denom * 100.0
     annot_right = np.empty(cm_right.shape, dtype=object)
     for r in range(cm_right.shape[0]):
         for c in range(cm_right.shape[1]):
@@ -530,7 +737,7 @@ def plot_01_confusion_matrices(res: Dict) -> Path:
         vmin=0,
         vmax=100,
     )
-    acc_r = np.trace(cm_right[:, :len(RIGHT_CLASSES)]) / np.sum(cm_right) * 100.0
+    acc_r = (np.trace(cm_right[:, :len(RIGHT_CLASSES)]) / np.sum(cm_right) * 100.0) if np.sum(cm_right) > 0 else 0.0
     axes[1].set_title(f"Right Hand — 11 Classes (9 Chords/Mute + ThumbsUp/Down Octave)\nCombined Multi-Condition Accuracy: {acc_r:.2f}%", pad=12)
     axes[1].set_xlabel("Predicted Class")
     axes[1].set_ylabel("True Gesture Class")
@@ -581,7 +788,10 @@ def plot_02_model_confidence_visualization(res: Dict) -> Path:
     axes[0].legend(loc="lower left", fontsize=8.5, frameon=True)
 
     # --- Panel B: Softmax Posterior Probability Matrix P(Class | Pose) for 9-Class Mirrored Right Hand ---
-    mean_probs_r = res["conditions"]["normal"]["right"]["mean_probs"] * 100.0
+    # Panel A: Group by condition (fallback to overall normal/all conditions if only one recorded)
+    cond_keys_with_data = [c["key"] for c in CONDITIONS if np.sum(res["conditions"][c["key"]]["left"]["cm_v2"]) + np.sum(res["conditions"][c["key"]]["right"]["cm_v2"]) > 0]
+    c_norm = "normal" if "normal" in cond_keys_with_data else (cond_keys_with_data[0] if cond_keys_with_data else "normal")
+    mean_probs_r = res["conditions"][c_norm]["right"]["mean_probs"] * 100.0
     cls_ids = [c["id"] for c in RIGHT_CLASSES]
     sns.heatmap(
         mean_probs_r,
@@ -866,10 +1076,31 @@ def export_reports(res: Dict) -> Tuple[Path, Path]:
     json_path = EVAL_DIR / "evaluation_summary.json"
 
     rows = []
+    is_real = res.get("data_source") == "real_webcam_dataset"
+    ood_val = (
+        {
+            "left_invalid_pose_rejection_pct": round(100.0 * res["real_ood"]["left_rej"] / max(1, res["real_ood"]["left_tot"]), 2) if res["real_ood"]["left_tot"] > 0 else None,
+            "right_invalid_pose_rejection_pct": round(100.0 * res["real_ood"]["right_rej"] / max(1, res["real_ood"]["right_tot"]), 2) if res["real_ood"]["right_tot"] > 0 else None,
+            "sideways_thumb_rejection_pct": None,
+        }
+        if is_real
+        else evaluate_ood_rejection()
+    )
+    lr_sep = (
+        {
+            "legacy_lr_accuracy_pct": round(100.0 * res["real_lr"]["legacy_ok"] / max(1, res["real_lr"]["total"]), 2),
+            "v3_hand_side_tracker_accuracy_pct": round(100.0 * res["real_lr"]["v3_ok"] / max(1, res["real_lr"]["total"]), 2),
+        }
+        if is_real and res["real_lr"]["total"] > 0
+        else evaluate_left_right_separation()
+    )
+
     summary_json = {
         "model": "MediaPipe Hands Full (TFLite) + 3D Metacarpal RBF Softmax v3 (Strict OOD + L/R Tracker + 👍/👎 Octave)",
-        "ood_validation": evaluate_ood_rejection(),
-        "left_right_separation": evaluate_left_right_separation(),
+        "data_source": res.get("data_source", "synthetic_3d_simulation"),
+        "total_samples": res.get("total_samples", 21600),
+        "ood_validation": ood_val,
+        "left_right_separation": lr_sep,
         "conditions": {},
     }
 
@@ -881,7 +1112,10 @@ def export_reports(res: Dict) -> Tuple[Path, Path]:
             summary_json["conditions"][ck][hand_side] = {
                 "accuracy_v2_pct": round(d["acc_v2"] * 100.0, 2),
                 "accuracy_v1_pct": round(d["acc_v1"] * 100.0, 2),
+                "macro_precision_pct": round(d["macro_precision"] * 100.0, 2),
+                "macro_recall_pct": round(d["macro_recall"] * 100.0, 2),
                 "macro_f1_pct": round(d["macro_f1"] * 100.0, 2),
+                "cross_entropy_loss": round(d["cross_entropy_loss"], 4),
                 "left_fist_ignored_rate_pct": round(d["left_fist_ignored_rate"] * 100.0, 2) if d["left_fist_ignored_rate"] is not None else None,
             }
             for pc in d["per_class"]:
@@ -893,6 +1127,7 @@ def export_reports(res: Dict) -> Tuple[Path, Path]:
                     "precision_pct": round(pc["precision"] * 100.0, 2),
                     "recall_pct": round(pc["recall"] * 100.0, 2),
                     "f1_pct": round(pc["f1"] * 100.0, 2),
+                    "loss": round(pc["loss"], 4),
                     "support": pc["support"],
                 })
 
@@ -908,8 +1143,28 @@ def export_reports(res: Dict) -> Tuple[Path, Path]:
 
 
 def main():
-    print("Running 3D Hand Gesture & Model Confidence Evaluation Suite...")
-    res = run_evaluation(samples_per_class=300, seed=20261203)
+    parser = argparse.ArgumentParser(description="VocalSign AI Model Evaluation Suite")
+    parser.add_argument(
+        "--data",
+        type=str,
+        default=str(EVAL_DIR / "data" / "real_hand_dataset.json"),
+        help="Path to recorded real_hand_dataset.json from collect_real_data.html",
+    )
+    parser.add_argument(
+        "--synthetic",
+        action="store_true",
+        help="Force synthetic 3D simulation mode instead of real dataset",
+    )
+    args = parser.parse_args()
+    data_file = Path(args.data)
+
+    if not args.synthetic and data_file.exists():
+        print(f"Running VocalSign v3 Evaluation on REAL WEBCAM DATASET: {data_file}")
+        res = run_real_evaluation(data_file)
+    else:
+        print("Real dataset not found at", data_file)
+        print("Running fallback 3D Biomechanical Simulation Suite (use --data <real_hand_dataset.json> for real webcam metrics)...")
+        res = run_evaluation(samples_per_class=300, seed=20261203)
 
     f1 = plot_01_confusion_matrices(res)
     f2 = plot_02_model_confidence_visualization(res)

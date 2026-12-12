@@ -24,14 +24,22 @@ Dijalankan melalui [evaluate_model.py](./evaluate_model.py).
 
 ---
 
-## Ringkasan Metrik Evaluasi (21.600+ Sampel Pose 3D + Benchmark OOD & Kiri/Kanan)
+## Ringkasan 6 Metrik Evaluasi Utama (Accuracy, Precision, Recall, F1-Score, Confusion Matrix, Loss)
 
-| Kondisi Pengujian | Tangan Kiri v3 (`7 Kelas C–B`) | Tangan Kanan v3 (`11 Kelas · 👍/👎 Oct`) | Macro F1 (Kiri / Kanan) | Kepalan Kiri Diabaikan |
-| :--- | :---: | :---: | :---: | :---: |
-| **Ideal Studio (`σ=0.010, 12°`)** | **`100.00%`** | **`99.94%`** | `100.00% / 99.97%` | `100.00%` |
-| **Normal Webcam (`σ=0.018, 22°`)** | **`99.57%`** | **`99.64%`** | `99.78% / 99.82%` | `100.00%` |
-| **Low Light / Blur (`σ=0.028, 32°`)** | **`97.90%`** | **`97.70%`** | `98.83% / 98.73%` | `100.00%` |
-| **Steep Tilt 46° (`σ=0.036, 46°`)** | **`94.57%`** | **`93.03%`** | `96.84% / 95.92%` | `99.67%` |
+> **Catatan Sumber Data:** Tabel di bawah dihasilkan dari mode fallback `synthetic_3d_simulation` (`21.600` sampel). Untuk mengukur **6 metrik yang sama pada data webcam asli**, rekam dataset melalui `http://localhost:5173/collect_real_data.html`, simpan ke `modeling/eval/data/real_hand_dataset.json`, lalu jalankan ulang `python modeling/eval/evaluate_model.py`.
+
+| Kondisi Pengujian | Tangan | Accuracy | Macro Precision | Macro Recall | Macro F1-Score | Cross-Entropy Loss (`Log-Loss`) | Confusion Matrix |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Ideal Studio (`σ=0.010, 12°`)** | Kiri (`7`) | **`98.14%`** | `99.95%` | `98.14%` | `99.02%` | **`0.1083`** | `7 × 8` |
+| **Ideal Studio (`σ=0.010, 12°`)** | Kanan (`11`) | **`97.91%`** | `99.94%` | `97.91%` | `98.89%` | **`0.1215`** | `11 × 12` |
+| **Normal Webcam (`σ=0.018, 22°`)** | Kiri (`7`) | **`95.95%`** | `99.64%` | `95.95%` | `97.71%` | **`0.1363`** | `7 × 8` |
+| **Normal Webcam (`σ=0.018, 22°`)** | Kanan (`11`) | **`96.18%`** | `99.78%` | `96.18%` | `97.91%` | **`0.1499`** | `11 × 12` |
+| **Low Light / Blur (`σ=0.028, 32°`)** | Kiri (`7`) | **`92.14%`** | `98.90%` | `92.14%` | `95.36%` | **`0.2737`** | `7 × 8` |
+| **Low Light / Blur (`σ=0.028, 32°`)** | Kanan (`11`) | **`91.03%`** | `98.59%` | `91.03%` | `94.60%` | **`0.2637`** | `11 × 12` |
+| **Steep Tilt 46° (`σ=0.036, 46°`)** | Kiri (`7`) | **`86.33%`** | `97.40%` | `86.33%` | `91.43%` | **`0.5195`** | `7 × 8` |
+| **Steep Tilt 46° (`σ=0.036, 46°`)** | Kanan (`11`) | **`82.21%`** | `96.02%` | `82.21%` | `88.40%` | **`0.3963`** | `11 × 12` |
+
+> **Penjelasan Fungsi Loss:** Karena klasifier VocalSign v3 mengeluarkan distribusi probabilitas posterior multi-kelas $P(y \mid x)$ dari lapisan **RBF-Softmax**, metrik **Loss** diukur menggunakan **Multi-Class Cross-Entropy Loss (`Log-Loss`)**: $\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N} \ln P(y_i \mid x_i)$. Semakin mendekati `0.0`, semakin kecil kesalahan dan semakin tajam keyakinan prediksi model. Detail per-kelas tersedia di [classification_report.csv](./classification_report.csv) (kolom `precision_pct`, `recall_pct`, `f1_pct`, `loss`).
 
 ### Validasi Ketat Pose Acak (OOD) & Pemisahan Tangan Kiri vs Kanan
 | Pengujian Keamanan Model | Hasil v3 | Keterangan |

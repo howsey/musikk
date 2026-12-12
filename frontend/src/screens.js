@@ -1,6 +1,7 @@
 // Screen router: landing -> auth -> menu -> app, plus tutorial.
 import { getChordNotes } from './musicTheory.js';
 import { getAuthSession } from './api.js';
+import { EVAL_CONDITIONS, EVAL_CLASSES, EVAL_DATA } from './evalMetricsData.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -32,7 +33,6 @@ export function go(screen) {
   if (screen === 'landing') {
     const landingEl = $('landing');
     if (landingEl) landingEl.scrollTop = 0;
-    requestAnimationFrame(() => updateContourLayout());
   }
   if (screen === 'tutorial') {
     const tutEl = $('tutorial');
@@ -70,6 +70,21 @@ document.addEventListener('click', (e) => {
     spotlightFeature(spot.dataset.spotlight);
     return;
   }
+  const navLink = e.target.closest('[data-nav]');
+  if (navLink) {
+    e.preventDefault();
+    const secId = navLink.dataset.nav;
+    const landingEl = $('landing');
+    if (root.dataset.screen !== 'landing') go('landing');
+    if (secId === 'home') {
+      if (landingEl) landingEl.scrollTo({ top: 0, behavior: root.dataset.reduced ? 'auto' : 'smooth' });
+    } else {
+      const targetSec = $(secId);
+      if (targetSec) targetSec.scrollIntoView({ behavior: root.dataset.reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    setActiveNav(secId);
+    return;
+  }
   const to = e.target.closest('[data-go]');
   if (to) {
     const panel = to.dataset.panel;
@@ -88,13 +103,30 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Dual unclipped organic topographic contour waves for the landing page
+// Animated Musical Soundwave + Curved Staff Ribbon for the Landing Page Hero
 const NS = 'http://www.w3.org/2000/svg';
 const landing = $('landing');
-const contour = $('contour');
-const heroArt = document.querySelector('#landing .l-art');
-const heroCopy = document.querySelector('#landing .l-copy');
-const heroMascot = document.querySelector('#landing .l-art .mascot');
+const waveSvg = $('hero-wave-svg');
+const heroBird = $('hero-bird-mascot');
+
+function setActiveNav(secId) {
+  document.querySelectorAll('#landing-nav-links [data-nav]').forEach((el) => {
+    el.classList.toggle('is-active', el.dataset.nav === secId);
+  });
+}
+
+if (landing) {
+  const secIds = ['home', 'about', 'cara-pakai', 'akurasi'];
+  landing.addEventListener('scroll', () => {
+    const scrollTop = landing.scrollTop + 140;
+    let current = 'home';
+    for (const id of secIds) {
+      const sec = $(id);
+      if (sec && sec.offsetTop <= scrollTop) current = id;
+    }
+    setActiveNav(current);
+  }, { passive: true });
+}
 
 function makeSvgEl(tag, attrs = {}) {
   const el = document.createElementNS(NS, tag);
@@ -102,209 +134,153 @@ function makeSvgEl(tag, attrs = {}) {
   return el;
 }
 
-// Smooth directional gradients (luminous foreground arc fading softly into the dark backdrop)
-const defs = makeSvgEl('defs');
-const grad1 = makeSvgEl('linearGradient', { id: 'vs-wave-grad-1', x1: '5%', y1: '15%', x2: '95%', y2: '85%' });
-grad1.append(
-  makeSvgEl('stop', { offset: '0%', 'stop-color': '#5E72B8', 'stop-opacity': '0.16' }),
-  makeSvgEl('stop', { offset: '42%', 'stop-color': '#B69BFF', 'stop-opacity': '0.68' }),
-  makeSvgEl('stop', { offset: '78%', 'stop-color': '#97AFFD', 'stop-opacity': '0.95' }),
-  makeSvgEl('stop', { offset: '100%', 'stop-color': '#FF9F43', 'stop-opacity': '0.72' })
-);
-const grad2 = makeSvgEl('linearGradient', { id: 'vs-wave-grad-2', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
-grad2.append(
-  makeSvgEl('stop', { offset: '0%', 'stop-color': '#FF9F43', 'stop-opacity': '0.62' }),
-  makeSvgEl('stop', { offset: '45%', 'stop-color': '#97AFFD', 'stop-opacity': '0.88' }),
-  makeSvgEl('stop', { offset: '82%', 'stop-color': '#8A84F5', 'stop-opacity': '0.46' }),
-  makeSvgEl('stop', { offset: '100%', 'stop-color': '#5E72B8', 'stop-opacity': '0.14' })
-);
-defs.append(grad1, grad2);
-contour.appendChild(defs);
+let birdHovered = false;
+let hoverEnergy = 0;
+if (heroBird) {
+  heroBird.addEventListener('mouseenter', () => { birdHovered = true; });
+  heroBird.addEventListener('mouseleave', () => { birdHovered = false; });
+}
 
-function createCluster(count, strokeUrl, maxOpacity, baseWidth) {
-  const g = makeSvgEl('g');
-  const paths = Array.from({ length: count }, (_, i) => {
-    const u = i / (count - 1);
-    // Crisp mid-outer rings with smooth dissolve at outermost boundary
-    const fade = 0.32 + 0.68 * Math.sin(Math.pow(u, 0.85) * Math.PI * 0.9 + 0.16);
-    const opacity = (maxOpacity * fade).toFixed(3);
-    const width = (baseWidth * (0.72 + 0.42 * u * (1 - u * 0.35))).toFixed(2);
-    const p = makeSvgEl('path', {
-      fill: 'none',
-      stroke: strokeUrl,
-      'stroke-opacity': opacity,
-      'stroke-width': width,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round'
-    });
-    g.appendChild(p);
+let renderMusicalWaves = () => {};
+if (waveSvg) {
+  const defs = makeSvgEl('defs');
+  const gMain = makeSvgEl('linearGradient', { id: 'vs-mw-main', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+  gMain.append(
+    makeSvgEl('stop', { offset: '0%', 'stop-color': '#97AFFD', 'stop-opacity': '0' }),
+    makeSvgEl('stop', { offset: '28%', 'stop-color': '#97AFFD', 'stop-opacity': '0.24' }),
+    makeSvgEl('stop', { offset: '62%', 'stop-color': '#97AFFD', 'stop-opacity': '0.78' }),
+    makeSvgEl('stop', { offset: '84%', 'stop-color': '#FF9F43', 'stop-opacity': '0.78' }),
+    makeSvgEl('stop', { offset: '100%', 'stop-color': '#3ECF8E', 'stop-opacity': '0.16' })
+  );
+  const gFill = makeSvgEl('linearGradient', { id: 'vs-mw-fill', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+  gFill.append(
+    makeSvgEl('stop', { offset: '0%', 'stop-color': '#97AFFD', 'stop-opacity': '0.16' }),
+    makeSvgEl('stop', { offset: '100%', 'stop-color': '#97AFFD', 'stop-opacity': '0' })
+  );
+  const gAmber = makeSvgEl('linearGradient', { id: 'vs-mw-amber', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+  gAmber.append(
+    makeSvgEl('stop', { offset: '0%', 'stop-color': '#FF9F43', 'stop-opacity': '0' }),
+    makeSvgEl('stop', { offset: '44%', 'stop-color': '#FF9F43', 'stop-opacity': '0.18' }),
+    makeSvgEl('stop', { offset: '76%', 'stop-color': '#FF9F43', 'stop-opacity': '0.68' }),
+    makeSvgEl('stop', { offset: '100%', 'stop-color': '#97AFFD', 'stop-opacity': '0.1' })
+  );
+  const gStaff = makeSvgEl('linearGradient', { id: 'vs-mw-staff', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+  gStaff.append(
+    makeSvgEl('stop', { offset: '0%', 'stop-color': '#97AFFD', 'stop-opacity': '0' }),
+    makeSvgEl('stop', { offset: '42%', 'stop-color': '#97AFFD', 'stop-opacity': '0.12' }),
+    makeSvgEl('stop', { offset: '84%', 'stop-color': '#FF9F43', 'stop-opacity': '0.16' }),
+    makeSvgEl('stop', { offset: '100%', 'stop-color': '#FF9F43', 'stop-opacity': '0' })
+  );
+  defs.append(gMain, gFill, gAmber, gStaff);
+  waveSvg.appendChild(defs);
+
+  // 5 subtle musical staff curves
+  const staffPaths = Array.from({ length: 5 }, () => {
+    const p = makeSvgEl('path', { fill: 'none', stroke: 'url(#vs-mw-staff)', 'stroke-width': '1.05' });
+    waveSvg.appendChild(p);
     return p;
   });
-  contour.appendChild(g);
-  return paths;
-}
 
-const primaryRings = createCluster(15, 'url(#vs-wave-grad-1)', 0.78, 1.55);
-const secondaryRings = createCluster(13, 'url(#vs-wave-grad-2)', 0.64, 1.45);
+  const waveFillPath = makeSvgEl('path', { fill: 'url(#vs-mw-fill)' });
+  const mainWavePath = makeSvgEl('path', { fill: 'none', stroke: 'url(#vs-mw-main)', 'stroke-width': '2.8', 'stroke-linecap': 'round' });
+  const amberWavePath = makeSvgEl('path', { fill: 'none', stroke: 'url(#vs-mw-amber)', 'stroke-width': '2.1', 'stroke-linecap': 'round' });
+  waveSvg.append(waveFillPath, mainWavePath, amberWavePath);
 
-// Viewport-locked layout (never reads scrollHeight, preventing any phantom scroll growth)
-const layout = {
-  w: 1280,
-  h: 720,
-  c1: { x: 690, y: 315, minR: 26, maxR: 205, shiftX: -26, shiftY: -18 },
-  c2: { x: 990, y: 505, minR: 22, maxR: 155, shiftX: -18, shiftY: 14 }
-};
+  // 3 glowing beat nodes riding the live waves
+  const node1Ring = makeSvgEl('circle', { r: '10', fill: 'none', stroke: '#97AFFD', 'stroke-opacity': '0.34', 'stroke-width': '1.5' });
+  const node1Dot = makeSvgEl('circle', { r: '4.5', fill: '#97AFFD' });
+  const node2Ring = makeSvgEl('circle', { r: '12', fill: 'none', stroke: '#FF9F43', 'stroke-opacity': '0.32', 'stroke-width': '1.5' });
+  const node2Dot = makeSvgEl('circle', { r: '5', fill: '#FF9F43' });
+  const node3Dot = makeSvgEl('circle', { r: '3.6', fill: '#3ECF8E' });
 
-function updateContourLayout() {
-  if (!landing || !contour) return;
-  const w = landing.clientWidth || window.innerWidth || 1280;
-  const h = landing.clientHeight || window.innerHeight || 720;
-  if (w === 0 || h === 0) return;
+  // Floating eighth-note motif bobbing above the wave crest
+  const noteGroup = makeSvgEl('g', { opacity: '0.76', stroke: '#97AFFD', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' });
+  noteGroup.append(
+    makeSvgEl('path', { d: 'M8 22V6l14-3v15' }),
+    makeSvgEl('circle', { cx: '4.5', cy: '22', r: '3.5', fill: '#97AFFD', stroke: 'none' }),
+    makeSvgEl('circle', { cx: '18.5', cy: '18', r: '3.5', fill: '#FF9F43', stroke: 'none' })
+  );
+  waveSvg.append(node1Ring, node1Dot, node2Ring, node2Dot, node3Dot, noteGroup);
 
-  contour.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const sampleMainY = (x, phase, ampScale) => {
+    const u = Math.max(0, Math.min(1, (x - 160) / 1280));
+    const base = 396 - u * 118 + Math.sin(u * Math.PI) * -22;
+    const env = Math.pow(Math.sin(u * Math.PI), 0.75);
+    return base
+      + Math.sin(x * 0.0092 - phase * 1.45) * 34 * env * ampScale
+      + Math.sin(x * 0.0195 + phase * 0.9) * 11 * env * ampScale;
+  };
 
-  const lRect = landing.getBoundingClientRect();
+  const sampleAmberY = (x, phase, ampScale) => {
+    const u = Math.max(0, Math.min(1, (x - 240) / 1200));
+    const base = 412 - u * 136 + Math.sin(u * Math.PI) * 14;
+    const env = Math.pow(Math.sin(u * Math.PI), 0.8);
+    return base
+      + Math.cos(x * 0.0085 - phase * 1.15 + 1.2) * 28 * env * ampScale
+      + Math.sin(x * 0.017 - phase * 1.6) * 9 * env * ampScale;
+  };
 
-  // Measure bird mascot and hero copy in viewport coordinates
-  let birdLeft = w * 0.74;
-  let birdCenterX = w * 0.82;
-  let birdTop = h * 0.22;
-  let birdCenterY = h * 0.39;
-  let birdBottom = h * 0.55;
-  const birdEl = heroMascot || heroArt;
-  if (birdEl) {
-    const bRect = birdEl.getBoundingClientRect();
-    if (bRect.width > 0 && bRect.height > 0) {
-      birdLeft = bRect.left - lRect.left;
-      birdCenterX = birdLeft + bRect.width * 0.5;
-      birdTop = bRect.top - lRect.top;
-      birdCenterY = birdTop + bRect.height * 0.5;
-      birdBottom = birdTop + bRect.height;
+  let wavePhase = 0;
+  let prevFrameSec = 0;
+  renderMusicalWaves = (tSec) => {
+    const dt = prevFrameSec ? Math.min(0.05, Math.max(0, tSec - prevFrameSec)) : 0.016;
+    prevFrameSec = tSec;
+    hoverEnergy += ((birdHovered ? 1 : 0) - hoverEnergy) * Math.min(1, dt * 6);
+    wavePhase += dt * (1.15 + hoverEnergy * 0.95);
+    const ampScale = 1 + hoverEnergy * 0.34;
+
+    // 5 staff lines gently breathing
+    for (let s = 0; s < 5; s++) {
+      let d = '';
+      const offY = s * 15;
+      for (let x = 200; x <= 1440; x += 40) {
+        const u = (x - 200) / 1240;
+        const y = 342 + offY - u * 118 - Math.sin(u * Math.PI) * 26 + Math.sin(x * 0.0055 - wavePhase * 0.65 + s * 0.14) * (7 * ampScale);
+        d += x === 200 ? `M${x} ${y.toFixed(1)}` : `L${x} ${y.toFixed(1)}`;
+      }
+      staffPaths[s].setAttribute('d', d);
     }
-  }
 
-  let copyRight = w * 0.42;
-  if (heroCopy) {
-    const cRect = heroCopy.getBoundingClientRect();
-    if (cRect.width > 0) copyRight = cRect.right - lRect.left;
-  }
+    // Main harmonic sine wave + area fill
+    let dMain = '';
+    for (let x = 160; x <= 1440; x += 20) {
+      const y = sampleMainY(x, wavePhase, ampScale);
+      dMain += x === 160 ? `M${x} ${y.toFixed(1)}` : `L${x} ${y.toFixed(1)}`;
+    }
+    mainWavePath.setAttribute('d', dMain);
+    waveFillPath.setAttribute('d', `${dMain}L1440 500L160 500Z`);
 
-  // Max radial bulge from smooth organic harmonics (1.16) * stretch (1.10) * breathe (1.02) ~= 1.30
-  const margin = 16;
-  const bulge = 1.30;
-  const isCompact = w <= 800;
+    // Secondary amber counter-harmonic wave
+    let dAmber = '';
+    for (let x = 240; x <= 1440; x += 20) {
+      const y = sampleAmberY(x, wavePhase, ampScale);
+      dAmber += x === 240 ? `M${x} ${y.toFixed(1)}` : `L${x} ${y.toFixed(1)}`;
+    }
+    amberWavePath.setAttribute('d', dAmber);
 
-  let c1x, c1y, maxR1, c2x, c2y, maxR2;
-  if (!isCompact) {
-    // Cluster 1: sculptural centerpiece in the open lane between headline and bird (uncovered!)
-    const laneCenter = copyRight + (birdLeft - copyRight) * 0.52;
-    c1x = Math.min(birdLeft - Math.min(w * 0.085, 110), Math.max(w * 0.49, laneCenter));
-    c1y = Math.max(margin + 150, Math.min(h * 0.46, birdCenterY + 10));
-    const avail1 = Math.max(0, Math.min(c1x - margin, w - c1x - margin, c1y - margin, h - c1y - margin));
-    maxR1 = Math.max(54, Math.min(avail1 / bulge, Math.min(w, h) * 0.30));
+    // Beat nodes ride the live curves smoothly
+    const x1 = 670, y1 = sampleMainY(x1, wavePhase, ampScale);
+    const x2 = 890, y2 = sampleMainY(x2, wavePhase, ampScale);
+    const x3 = 786, y3 = sampleAmberY(x3, wavePhase, ampScale);
+    const pulse = 1 + 0.16 * Math.sin(wavePhase * 3.2);
+    node1Dot.setAttribute('cx', x1); node1Dot.setAttribute('cy', y1.toFixed(1));
+    node1Ring.setAttribute('cx', x1); node1Ring.setAttribute('cy', y1.toFixed(1)); node1Ring.setAttribute('r', (9.5 * pulse).toFixed(1));
+    node2Dot.setAttribute('cx', x2); node2Dot.setAttribute('cy', y2.toFixed(1));
+    node2Ring.setAttribute('cx', x2); node2Ring.setAttribute('cy', y2.toFixed(1)); node2Ring.setAttribute('r', (11.5 * pulse).toFixed(1));
+    node3Dot.setAttribute('cx', x3); node3Dot.setAttribute('cy', y3.toFixed(1));
 
-    // Cluster 2: lower-right directly underneath/beside the bird (vortex visible, only top edge frames bird)
-    c2x = Math.min(w - margin - 130, Math.max(c1x + maxR1 * 0.92, birdCenterX - Math.min(w * 0.02, 24)));
-    c2y = Math.min(h - margin - 115, Math.max(birdBottom + 24, h * 0.69));
-    const avail2 = Math.max(0, Math.min(c2x - margin, w - c2x - margin, c2y - margin, h - c2y - margin));
-    maxR2 = Math.max(46, Math.min(avail2 / bulge, maxR1 * 0.78));
-  } else {
-    // Mobile: frame top-left and bottom-right of bird without clipping
-    c1x = w * 0.24;
-    c1y = Math.max(margin + 90, birdTop + 12);
-    const avail1 = Math.max(0, Math.min(c1x - margin, w - c1x - margin, c1y - margin, h - c1y - margin));
-    maxR1 = Math.max(42, Math.min(avail1 / bulge, w * 0.27));
+    const noteY = Math.min(y1, y2) - 42 + Math.sin(wavePhase * 2.1) * 7;
+    const noteRot = Math.sin(wavePhase * 1.8) * (4 + hoverEnergy * 5);
+    noteGroup.setAttribute('transform', `translate(806, ${noteY.toFixed(1)}) rotate(${noteRot.toFixed(1)} 10 12)`);
+  };
 
-    c2x = w * 0.78;
-    c2y = Math.min(h - margin - 90, birdBottom + 36);
-    const avail2 = Math.max(0, Math.min(c2x - margin, w - c2x - margin, c2y - margin, h - c2y - margin));
-    maxR2 = Math.max(38, Math.min(avail2 / bulge, maxR1 * 0.86));
-  }
-
-  layout.w = w;
-  layout.h = h;
-  layout.c1 = { x: c1x, y: c1y, minR: maxR1 * 0.14, maxR: maxR1, shiftX: -maxR1 * 0.13, shiftY: -maxR1 * 0.09 };
-  layout.c2 = { x: c2x, y: c2y, minR: maxR2 * 0.14, maxR: maxR2, shiftX: -maxR2 * 0.12, shiftY: maxR2 * 0.08 };
-
-  renderContours(lastTime);
+  renderMusicalWaves(0);
 }
-
-// Closed smooth midpoint quadratic Bezier path builder with subtle 3D eccentric topographic depth
-function buildSmoothLoop(cx, cy, r, stretchX, stretchY, rot, phase, ringIdx, seed) {
-  const N = 52;
-  const pts = new Array(N);
-  const cosR = Math.cos(rot);
-  const sinR = Math.sin(rot);
-
-  for (let a = 0; a < N; a++) {
-    const th = (a / N) * Math.PI * 2;
-    const harmonic =
-      1 +
-      0.095 * Math.sin(3 * th + ringIdx * 0.20 + phase + seed) +
-      0.048 * Math.sin(5 * th - ringIdx * 0.14 - phase * 1.1 + seed * 1.6) +
-      0.032 * Math.cos(2 * th + ringIdx * 0.10 + phase * 0.5);
-    const lx = r * harmonic * stretchX * Math.cos(th);
-    const ly = r * harmonic * stretchY * Math.sin(th);
-    pts[a] = [
-      cx + lx * cosR - ly * sinR,
-      cy + lx * sinR + ly * cosR
-    ];
-  }
-
-  const firstMidX = (pts[N - 1][0] + pts[0][0]) * 0.5;
-  const firstMidY = (pts[N - 1][1] + pts[0][1]) * 0.5;
-  let d = `M${firstMidX.toFixed(1)} ${firstMidY.toFixed(1)}`;
-  for (let i = 0; i < N; i++) {
-    const p = pts[i];
-    const next = pts[(i + 1) % N];
-    const mx = (p[0] + next[0]) * 0.5;
-    const my = (p[1] + next[1]) * 0.5;
-    d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-  }
-  return d + 'Z';
-}
-
-let lastTime = 0;
-function renderContours(t) {
-  lastTime = t;
-  const p1 = t * 0.16;
-  const p2 = -t * 0.13 + 1.5;
-
-  const { c1, c2 } = layout;
-  primaryRings.forEach((path, i) => {
-    const u = i / (primaryRings.length - 1);
-    const ecc = 1 - u;
-    const breathe = 1 + 0.016 * Math.sin(t * 0.5 + i * 0.24);
-    const r = (c1.minR + (c1.maxR - c1.minR) * Math.pow(u, 1.03)) * breathe;
-    const cx = c1.x + c1.shiftX * ecc;
-    const cy = c1.y + c1.shiftY * ecc;
-    path.setAttribute('d', buildSmoothLoop(cx, cy, r, 0.94, 1.08, -0.18, p1, i, 0));
-  });
-
-  secondaryRings.forEach((path, i) => {
-    const u = i / (secondaryRings.length - 1);
-    const ecc = 1 - u;
-    const breathe = 1 + 0.018 * Math.sin(t * 0.42 + i * 0.28 + 2.0);
-    const r = (c2.minR + (c2.maxR - c2.minR) * Math.pow(u, 1.04)) * breathe;
-    const cx = c2.x + c2.shiftX * ecc;
-    const cy = c2.y + c2.shiftY * ecc;
-    path.setAttribute('d', buildSmoothLoop(cx, cy, r, 1.10, 0.88, 0.26, p2, i, 2.4));
-  });
-}
-
-if (typeof ResizeObserver !== 'undefined' && landing) {
-  const ro = new ResizeObserver(() => updateContourLayout());
-  ro.observe(landing);
-  if (heroArt) ro.observe(heroArt);
-} else {
-  window.addEventListener('resize', updateContourLayout);
-}
-updateContourLayout();
 
 const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 (function loop(ts) {
   if (!document.hidden && root.dataset.screen === 'landing' && !root.dataset.reduced && !reducedMotionMq.matches) {
-    renderContours(ts / 1000);
+    renderMusicalWaves(ts / 1000);
   }
   requestAnimationFrame(loop);
 })(0);
@@ -337,98 +313,354 @@ const TUT_RIGHT_CONTROLS = [
   { id: 'OctDown', badge: 'Oct −1', label: 'Jempol ke Bawah (👎)', hint: 'Turunkan oktaf (−1)', kind: 'octDown', fingers: [1, 0, 0, 0, 0] }
 ];
 
-function renderFingerGlyph(fingers, extraClass = '') {
-  const bars = fingers.map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('');
-  return `<span class="hand-glyph ${extraClass}" aria-hidden="true">${bars}</span>`;
-}
+// Unified Interactive Visual Gesture Guide (used in both Landing #cara-pakai & Panduan #tutorial)
+function mountGestureGuide({
+  leftGridId,
+  rightGridId,
+  rootId,
+  leftDescId,
+  qualId,
+  rightDescId,
+  chordId,
+  notesId,
+  resultBoxId
+}) {
+  const leftGrid = $(leftGridId);
+  const rightGrid = $(rightGridId);
+  if (!leftGrid || !rightGrid) return;
 
-function initTutorial() {
-  const leftList = $('tut-left-list');
-  const rightChords = $('tut-right-chords');
-  const rightControls = $('tut-right-controls');
-  if (!leftList || !rightChords || !rightControls) return;
+  const shortLeft = ['1 jari', '2 jari', '3 jari', '4 jari', '5 jari', 'Jempol', 'J+T'];
+  const shortRight = ['1 jari', '2 jari', '3 jari', '4 jari', '5 jari', 'J+1', 'J+2', 'Shaka'];
+  let selL = TUT_LEFT[4]; // G
+  let selR = TUT_RIGHT_CHORDS[3]; // Maj7
+  let oct = 3;
 
-  let selLeft = TUT_LEFT[0];
-  let selRight = TUT_RIGHT_CHORDS[0];
-  let simOctave = 3;
+  const makeBars = (fingers, cls) =>
+    `<div class="fbars" aria-hidden="true">${fingers.map((on) => `<span class="fb${on ? ` ${cls}` : ''}"></span>`).join('')}</div>`;
 
-  function updateFormula() {
-    const rootEl = $('tut-sim-root');
-    const leftDescEl = $('tut-sim-left-desc');
-    const qualEl = $('tut-sim-qual');
-    const rightDescEl = $('tut-sim-right-desc');
-    const chordEl = $('tut-sim-chord');
-    const notesEl = $('tut-sim-notes');
-    const resultBox = $('tut-sim-result-box');
+  function updateSim() {
+    const rEl = $(rootId);
+    const ldEl = $(leftDescId);
+    const qEl = $(qualId);
+    const rdEl = $(rightDescId);
+    const cEl = $(chordId);
+    const nEl = $(notesId);
+    const box = $(resultBoxId);
+    if (!rEl || !box) return;
 
-    rootEl.textContent = selLeft.root;
-    leftDescEl.textContent = selLeft.label;
-    qualEl.textContent = selRight.badge;
-    rightDescEl.textContent = selRight.label;
+    rEl.textContent = selL.root;
+    ldEl.textContent = shortLeft[TUT_LEFT.indexOf(selL)] || selL.label;
+    qEl.textContent = selR.badge;
+    rdEl.textContent = selR.short || selR.label;
 
-    if (selRight.kind === 'mute') {
-      resultBox.classList.add('is-muted');
-      chordEl.textContent = 'Diam';
-      notesEl.textContent = 'Suara berhenti (mute)';
+    if (selR.kind === 'mute') {
+      box.classList.add('is-muted');
+      cEl.textContent = 'Diam';
+      nEl.textContent = 'Suara berhenti';
       return;
     }
-
-    resultBox.classList.remove('is-muted');
-    if (selRight.kind === 'octUp' || selRight.kind === 'octDown') {
-      chordEl.textContent = `Oktaf ${simOctave}`;
-      notesEl.textContent = selRight.kind === 'octUp' ? 'Nada bergeser lebih tinggi' : 'Nada bergeser lebih rendah';
+    box.classList.remove('is-muted');
+    if (selR.kind === 'oct') {
+      cEl.textContent = `Oct ${oct}`;
+      nEl.textContent = 'Jempol atas (+1) · bawah (−1)';
       return;
     }
-
-    const info = getChordNotes(selLeft.root, selRight.isSharp, selRight.quality, simOctave);
-    chordEl.textContent = info.chordName.replace('#', '♯');
-    // Show clean pitch-class notes (skip duplicated bass root)
+    const info = getChordNotes(selL.root, selR.isSharp, selR.quality, oct);
+    cEl.textContent = info.chordName.replace('#', '♯');
     const voicing = info.notes.slice(1).map((n) => n.replace(/\d+$/, '').replace('#', '♯'));
-    notesEl.textContent = `${voicing.join(' · ')}  (Oct ${simOctave})`;
+    nEl.textContent = voicing.join(' · ');
   }
 
-  function makeItem(item, side, onSelect) {
+  const lTiles = [];
+  TUT_LEFT.forEach((item, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `tut-item${item.kind === 'mute' ? ' is-mute' : ''}`;
-    const glyphClass = item.kind === 'mute' ? 'is-fist' : item.kind === 'octDown' ? 'is-down' : '';
-    const badge = side === 'left' ? item.root : item.badge;
-    btn.innerHTML = `${renderFingerGlyph(item.fingers, glyphClass)}<span class="tut-item-info"><b>${item.label}</b><span>${item.hint}</span></span><span class="tut-badge">${badge}</span>`;
-    btn.addEventListener('click', () => onSelect(btn));
-    return btn;
-  }
-
-  const leftBtns = [];
-  TUT_LEFT.forEach((item, idx) => {
-    const btn = makeItem(item, 'left', (clicked) => {
-      selLeft = item;
-      leftBtns.forEach((b) => b.classList.toggle('active', b === clicked));
-      updateFormula();
+    btn.className = `g-tile${item === selL ? ' active-l' : ''}`;
+    btn.innerHTML = `<strong>${item.root}</strong>${makeBars(item.fingers, 'l')}<small>${shortLeft[i]}</small>`;
+    btn.addEventListener('click', () => {
+      selL = item;
+      lTiles.forEach((b) => b.classList.toggle('active-l', b === btn));
+      updateSim();
     });
-    if (idx === 0) btn.classList.add('active');
-    leftBtns.push(btn);
-    leftList.appendChild(btn);
+    lTiles.push(btn);
+    leftGrid.appendChild(btn);
+  });
+  const neutralTile = document.createElement('div');
+  neutralTile.className = 'g-tile is-neutral';
+  neutralTile.innerHTML = `<strong>—</strong>${makeBars([0, 0, 0, 0, 0], 'l')}<small>Netral</small>`;
+  leftGrid.appendChild(neutralTile);
+
+  const rTiles = [];
+  TUT_RIGHT_CHORDS.forEach((item, i) => {
+    const entry = { ...item, short: shortRight[i] };
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `g-tile is-right${item.id === selR.id ? ' active-r' : ''}`;
+    btn.innerHTML = `<strong>${item.badge}</strong>${makeBars(item.fingers, 'r')}<small>${shortRight[i]}</small>`;
+    btn.addEventListener('click', () => {
+      selR = entry;
+      rTiles.forEach((b) => b.classList.toggle('active-r', b === btn));
+      updateSim();
+    });
+    rTiles.push(btn);
+    rightGrid.appendChild(btn);
   });
 
-  const rightBtns = [];
-  const bindRight = (container, list) => {
-    list.forEach((item) => {
-      const btn = makeItem(item, 'right', (clicked) => {
-        selRight = item;
-        if (item.kind === 'octUp') simOctave = Math.min(4, simOctave + 1);
-        if (item.kind === 'octDown') simOctave = Math.max(2, simOctave - 1);
-        rightBtns.forEach((b) => b.classList.toggle('active', b === clicked));
-        updateFormula();
-      });
-      rightBtns.push(btn);
-      container.appendChild(btn);
-    });
-  };
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.className = 'g-tile is-right is-mute span-2';
+  muteBtn.innerHTML = `<strong>Diam (Mute)</strong><small>Kepalan kanan</small>`;
+  muteBtn.addEventListener('click', () => {
+    selR = { badge: 'Diam', short: 'Kepalan', kind: 'mute' };
+    rTiles.forEach((b) => b.classList.toggle('active-r', b === muteBtn));
+    updateSim();
+  });
+  rTiles.push(muteBtn);
+  rightGrid.appendChild(muteBtn);
 
-  bindRight(rightChords, TUT_RIGHT_CHORDS);
-  bindRight(rightControls, TUT_RIGHT_CONTROLS);
-  if (rightBtns[0]) rightBtns[0].classList.add('active');
-  updateFormula();
+  const octBtn = document.createElement('button');
+  octBtn.type = 'button';
+  octBtn.className = 'g-tile is-right is-oct span-2';
+  octBtn.innerHTML = `<strong>Oct +1 / −1</strong><small>Jempol ↑ / ↓</small>`;
+  octBtn.addEventListener('click', () => {
+    oct = oct >= 4 ? 2 : oct + 1;
+    selR = { badge: `Oct ${oct}`, short: 'Jempol ↑/↓', kind: 'oct' };
+    rTiles.forEach((b) => b.classList.toggle('active-r', b === octBtn));
+    updateSim();
+  });
+  rTiles.push(octBtn);
+  rightGrid.appendChild(octBtn);
+
+  updateSim();
 }
 
-initTutorial();
+mountGestureGuide({
+  leftGridId: 'lp-left-grid',
+  rightGridId: 'lp-right-grid',
+  rootId: 'lp-sim-root',
+  leftDescId: 'lp-sim-left-desc',
+  qualId: 'lp-sim-qual',
+  rightDescId: 'lp-sim-right-desc',
+  chordId: 'lp-sim-chord',
+  notesId: 'lp-sim-notes',
+  resultBoxId: 'lp-sim-result-box'
+});
+
+mountGestureGuide({
+  leftGridId: 'tut-left-list',
+  rightGridId: 'tut-right-grid',
+  rootId: 'tut-sim-root',
+  leftDescId: 'tut-sim-left-desc',
+  qualId: 'tut-sim-qual',
+  rightDescId: 'tut-sim-right-desc',
+  chordId: 'tut-sim-chord',
+  notesId: 'tut-sim-notes',
+  resultBoxId: 'tut-sim-result-box'
+});
+
+// Interactive 6-Metric Evaluation Dashboard on Landing Page (#akurasi — averaged across all 4 conditions)
+(function mountEvalDashboard() {
+  const cmGrid = $('eval-cm-grid');
+  const trendSvg = $('eval-trend-svg');
+  if (!cmGrid || !trendSvg) return;
+
+  const valAcc = $('eval-val-acc');
+  const valPrec = $('eval-val-prec');
+  const valRec = $('eval-val-rec');
+  const valF1 = $('eval-val-f1');
+  const valLoss = $('eval-val-loss');
+  const barAcc = $('eval-bar-acc');
+  const barPrec = $('eval-bar-prec');
+  const barRec = $('eval-bar-rec');
+  const barF1 = $('eval-bar-f1');
+  const barLoss = $('eval-bar-loss');
+  const cmPill = $('eval-cm-pill');
+  const avgPill = $('eval-avg-pill');
+  const cmInspect = $('eval-cm-inspect');
+  const cmPanel = cmGrid.closest('.eval-cm-panel');
+  const trendPanel = trendSvg.closest('.eval-trend-panel');
+  const handTabs = Array.from(document.querySelectorAll('[data-eval-hand]'));
+
+  let activeHand = 'left';
+  const defaultInspect = 'Arahkan ke kotak untuk lihat detail kelas';
+
+  function getAggregatedHand(hand) {
+    const conds = EVAL_CONDITIONS.map((c) => EVAL_DATA.conditions[c.key][hand]);
+    const nCond = conds.length;
+    const avg = (k) => conds.reduce((s, d) => s + d[k], 0) / nCond;
+    const rows = conds[0].cm.length;
+    const cols = conds[0].cm[0].length;
+    const cmSum = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => conds.reduce((s, d) => s + d.cm[r][c], 0))
+    );
+    const perClassAcc = cmSum.map((row, r) => {
+      const tot = row.reduce((a, b) => a + b, 0) || 1;
+      return (row[r] / tot) * 100;
+    });
+    return {
+      accuracy: avg('accuracy'),
+      precision: avg('precision'),
+      recall: avg('recall'),
+      f1: avg('f1'),
+      loss: avg('loss'),
+      cm: cmSum,
+      perClassAcc
+    };
+  }
+
+  function renderConfusionMatrix(cm, hand) {
+    const labels = EVAL_CLASSES[hand];
+    const cols = [...labels, 'OOD'];
+    const isRight = hand === 'right';
+    const accent = isRight ? 'var(--right)' : 'var(--left)';
+    const errAccent = isRight ? 'var(--off)' : 'var(--right)';
+
+    cmGrid.classList.toggle('is-right', isRight);
+    cmGrid.style.gridTemplateColumns = `42px repeat(${cols.length}, minmax(0, 1fr))`;
+    cmGrid.innerHTML = '';
+
+    const corner = document.createElement('span');
+    corner.className = 'cm-hdr row-lbl';
+    corner.textContent = 'Asli';
+    cmGrid.appendChild(corner);
+
+    cols.forEach((col, ci) => {
+      const h = document.createElement('span');
+      h.className = `cm-hdr${ci === cols.length - 1 ? ' ood-lbl' : ''}`;
+      h.textContent = col;
+      cmGrid.appendChild(h);
+    });
+
+    cm.forEach((row, ri) => {
+      const rowTot = row.reduce((a, b) => a + b, 0) || 1;
+      const rl = document.createElement('span');
+      rl.className = 'cm-hdr row-lbl';
+      rl.textContent = labels[ri];
+      cmGrid.appendChild(rl);
+
+      row.forEach((cnt, ci) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cm-cell';
+        const isDiag = ri === ci;
+        const pct = (cnt / rowTot) * 100;
+
+        if (isDiag && cnt > 0) {
+          cell.classList.add('is-diag');
+          const mix = Math.round(52 + Math.min(48, (pct / 100) * 48));
+          cell.style.background = `color-mix(in srgb, ${accent} ${mix}%, var(--panel))`;
+          cell.textContent = String(cnt);
+        } else if (cnt > 0) {
+          cell.classList.add('is-err');
+          const mix = Math.round(18 + Math.min(54, (cnt / 140) * 54));
+          cell.style.background = `color-mix(in srgb, ${errAccent} ${mix}%, var(--panel))`;
+          cell.textContent = String(cnt);
+        } else {
+          cell.textContent = '·';
+        }
+
+        const detailHtml = `Asli <strong>${labels[ri]}</strong> → Prediksi <strong>${cols[ci]}</strong> · <strong>${cnt}</strong>/${rowTot} (${pct.toFixed(1)}%)`;
+        cell.addEventListener('mouseenter', () => { cmInspect.innerHTML = detailHtml; });
+        cell.addEventListener('focus', () => { cmInspect.innerHTML = detailHtml; });
+        cell.addEventListener('mouseleave', () => { cmInspect.textContent = defaultInspect; });
+        cell.addEventListener('blur', () => { cmInspect.textContent = defaultInspect; });
+        cmGrid.appendChild(cell);
+      });
+    });
+
+    cmInspect.textContent = defaultInspect;
+    if (cmPill) {
+      cmPill.textContent = `${labels.length} × ${cols.length} · ${isRight ? 'Tangan Kanan' : 'Tangan Kiri'}`;
+      cmPill.classList.toggle('is-right', isRight);
+    }
+    if (cmPanel) cmPanel.classList.toggle('is-right', isRight);
+  }
+
+  function renderPerClassChart(agg, hand) {
+    const labels = EVAL_CLASSES[hand];
+    const isRight = hand === 'right';
+    const barColor = isRight ? 'var(--right)' : 'var(--left)';
+    if (trendPanel) trendPanel.classList.toggle('is-right', isRight);
+    if (avgPill) {
+      avgPill.textContent = `Akurasi ${agg.accuracy.toFixed(1)}%`;
+      avgPill.classList.toggle('is-right', isRight);
+    }
+
+    const leftX = 46;
+    const rightX = 524;
+    const topY = 24;
+    const botY = 186;
+    const minVal = 75;
+    const valToY = (v) => botY - ((Math.max(minVal, Math.min(100, v)) - minVal) / (100 - minVal)) * (botY - topY);
+
+    const n = labels.length;
+    const slotW = (rightX - leftX) / n;
+    const barW = Math.min(34, slotW * 0.56);
+    const y90 = valToY(90);
+    const y80 = valToY(80);
+    const yAvg = valToY(agg.accuracy);
+
+    trendSvg.innerHTML = `
+      <line x1="${leftX}" y1="${topY}" x2="${rightX}" y2="${topY}" class="c-grid"/>
+      <text x="${leftX - 8}" y="${topY + 4}" text-anchor="end" class="c-axis">100%</text>
+      <line x1="${leftX}" y1="${y90.toFixed(1)}" x2="${rightX}" y2="${y90.toFixed(1)}" stroke="var(--ok)" stroke-opacity="0.48" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="${leftX - 8}" y="${(y90 + 4).toFixed(1)}" text-anchor="end" class="c-axis-ok">90%</text>
+      <line x1="${leftX}" y1="${y80.toFixed(1)}" x2="${rightX}" y2="${y80.toFixed(1)}" class="c-grid"/>
+      <text x="${leftX - 8}" y="${(y80 + 4).toFixed(1)}" text-anchor="end" class="c-axis">80%</text>
+      <line x1="${leftX}" y1="${botY}" x2="${rightX}" y2="${botY}" class="c-grid"/>
+
+      ${agg.perClassAcc.map((acc, i) => {
+        const cx = leftX + slotW * (i + 0.5);
+        const y = valToY(acc);
+        const h = Math.max(4, botY - y);
+        return `
+          <g>
+            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="6"
+              fill="${barColor}" fill-opacity="0.82"/>
+            <text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" class="c-val" style="font-size:${isRight ? '9.5px' : '11px'}">${acc.toFixed(0)}%</text>
+            <text x="${cx.toFixed(1)}" y="${botY + 18}" text-anchor="middle" class="c-xlab" style="font-size:${isRight ? '10.5px' : '12px'}">${labels[i]}</text>
+          </g>
+        `;
+      }).join('')}
+
+      <line x1="${leftX}" y1="${yAvg.toFixed(1)}" x2="${rightX}" y2="${yAvg.toFixed(1)}" stroke="${barColor}" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 3"/>
+    `;
+  }
+
+  function renderAll() {
+    const agg = getAggregatedHand(activeHand);
+    const isRight = activeHand === 'right';
+
+    handTabs.forEach((b) => {
+      const on = b.dataset.evalHand === activeHand;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    valAcc.textContent = `${agg.accuracy.toFixed(2)}%`;
+    valPrec.textContent = `${agg.precision.toFixed(2)}%`;
+    valRec.textContent = `${agg.recall.toFixed(2)}%`;
+    valF1.textContent = `${agg.f1.toFixed(2)}%`;
+    valLoss.textContent = agg.loss.toFixed(4);
+
+    barAcc.style.width = `${agg.accuracy.toFixed(2)}%`;
+    barPrec.style.width = `${agg.precision.toFixed(2)}%`;
+    barRec.style.width = `${agg.recall.toFixed(2)}%`;
+    barF1.style.width = `${agg.f1.toFixed(2)}%`;
+    barLoss.style.width = `${Math.max(8, Math.min(100, (agg.loss / 0.56) * 100)).toFixed(1)}%`;
+
+    [barAcc, barPrec, barRec].forEach((el) => el.classList.toggle('is-right', isRight));
+
+    renderConfusionMatrix(agg.cm, activeHand);
+    renderPerClassChart(agg, activeHand);
+  }
+
+  handTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeHand = btn.dataset.evalHand;
+      renderAll();
+    });
+  });
+
+  renderAll();
+})();

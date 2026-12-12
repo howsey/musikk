@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocalSign — Real Webcam Dataset Collector</title>
+  <script src="/@mediapipe/hands/hands.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #131724;
+      --line: #28334a;
+      --ink: #f4f1ea;
+      --dim: #94a1b8;
+      --left: #97affd;
+      --right: #ff9f43;
+      --ok: #3ecf8e;
+      --off: #ff5e57;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      padding: 20px 28px;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { font-size: 20px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--dim); }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #05070b;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    video { transform: scaleX(-1); }
+    .hud-overlay {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(11,13,20,0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .countdown {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 72px;
+      font-weight: 800;
+      background: rgba(5,7,11,0.45);
+      pointer-events: none;
+    }
+    .hidden { display: none !important; }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 5px; font-weight: 600; }
+    select, button {
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    select { width: 100%; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; font-weight: 700; font-size: 13px; }
+    button.primary { background: var(--left); color: #0b0d14; border-color: var(--left); }
+    button.amber { background: var(--right); color: #0b0d14; border-color: var(--right); }
+    button.ok { background: var(--ok); color: #0b0d14; border-color: var(--ok); }
+    button.danger { background: var(--off); color: #fff; border-color: var(--off); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cls-btn {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #0e121e;
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .cls-btn.active { border-color: var(--left); background: rgba(151,175,253,0.14); }
+    .cls-btn.right-cls.active { border-color: var(--right); background: rgba(255,159,67,0.14); }
+    .cls-cnt {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: var(--ok);
+    }
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #0d101b;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>VocalSign — Perekam Dataset Asli (Webcam + MediaPipe Full)</h1>
+      <p class="sub">Rekam landmark asli tanganmu per kondisi (Terang / Normal / Redup / Miring 46°), lalu export JSON untuk dievaluasi di Python.</p>
+    </div>
+    <div class="btn-row">
+      <button id="btn-cam" class="primary" type="button">1. Nyalakan Kamera</button>
+      <button id="btn-export" class="ok" type="button" disabled>Download real_hand_dataset.json</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="cam-wrap">
+        <video id="vid" playsinline muted></video>
+        <canvas id="cvs"></canvas>
+        <div class="hud-overlay">
+          <span class="badge" id="hud-target">Target: —</span>
+          <span class="badge" id="hud-live">Live: —</span>
+        </div>
+        <div class="countdown hidden" id="cd">3</div>
+      </div>
+    </div>
+
+    <div class="panel controls">
+      <div class="summary-bar">
+        <span>Total sampel terekam: <strong id="total-count">0</strong></span>
+        <button id="btn-clear" class="danger" type="button" style="padding:5px 10px;font-size:11.5px;">Reset Data</button>
+      </div>
+
+      <div>
+        <label for="sel-cond">Kondisi Pencahayaan &amp; Sudut Saat Ini</label>
+        <select id="sel-cond">
+          <option value="studio">Ideal Studio (Terang, Lurus ~12°)</option>
+          <option value="normal" selected>Normal Webcam (Ruangan biasa ~22°)</option>
+          <option value="lowlight">Low Light / Blur (Cahaya redup ~32°)</option>
+          <option value="steep">Steep Tilt 46° (Kamera/tangan miring)</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Pilih Kelas Target (Klik salah satu, lalu tekan Rekam)</label>
+        <div class="class-grid" id="class-grid"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-rec" class="amber" type="button" disabled style="flex:1;">Rekam 40 Frame (~1.5 dtk) [Spasi]</button>
+      </div>
+
+      <p class="sub" id="status-msg">Nyalakan kamera, pilih kondisi &amp; kelas target, bentuk gesturnya, lalu tekan Spasi atau tombol Rekam.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getFingerStates, classifyLeftHand, classifyRightHand } from '/src/gestureDetector.js';
+
+    const CLASSES = [
+      { hand: 'left', id: 'C', label: 'Kiri: C (Telunjuk)' },
+      { hand: 'left', id: 'D', label: 'Kiri: D (2 Jari)' },
+      { hand: 'left', id: 'E', label: 'Kiri: E (3 Jari)' },
+      { hand: 'left', id: 'F', label: 'Kiri: F (4 Jari)' },
+      { hand: 'left', id: 'G', label: 'Kiri: G (5 Jari)' },
+      { hand: 'left', id: 'A', label: 'Kiri: A (Jempol)' },
+      { hand: 'left', id: 'B', label: 'Kiri: B (J+T)' },
+      { hand: 'left', id: 'IGNORED', label: 'Kiri: Kepalan (Netral)' },
+      { hand: 'left', id: 'OOD_INVALID', label: 'Kiri: Pose Acak (OOD)' },
+      { hand: 'right', id: 'DIAM', label: 'Kanan: DIAM (Kepal)' },
+      { hand: 'right', id: 'Major', label: 'Kanan: Major (1F)' },
+      { hand: 'right', id: 'Minor', label: 'Kanan: Minor (2F)' },
+      { hand: 'right', id: 'Dom7', label: 'Kanan: Dom7 (3F)' },
+      { hand: 'right', id: 'Maj7', label: 'Kanan: Maj7 (4F)' },
+      { hand: 'right', id: 'Min7', label: 'Kanan: Min7 (5F)' },
+      { hand: 'right', id: '#Maj', label: 'Kanan: #Maj (J+1)' },
+      { hand: 'right', id: '#Min', label: 'Kanan: #Min (J+2)' },
+      { hand: 'right', id: 'Sus4', label: 'Kanan: Sus4 (Shaka)' },
+      { hand: 'right', id: 'OctUp', label: 'Kanan: 👍 Oct+1' },
+      { hand: 'right', id: 'OctDown', label: 'Kanan: 👎 Oct-1' },
+      { hand: 'right', id: 'OOD_INVALID', label: 'Kanan: Pose Acak (OOD)' }
+    ];
+
+    const vid = document.getElementById('vid');
+    const cvs = document.getElementById('cvs');
+    const ctx = cvs.getContext('2d');
+    const classGrid = document.getElementById('class-grid');
+    const selCond = document.getElementById('sel-cond');
+    const btnCam = document.getElementById('btn-cam');
+    const btnRec = document.getElementById('btn-rec');
+    const btnExport = document.getElementById('btn-export');
+    const btnClear = document.getElementById('btn-clear');
+    const hudTarget = document.getElementById('hud-target');
+    const hudLive = document.getElementById('hud-live');
+    const cdEl = document.getElementById('cd');
+    const totalCountEl = document.getElementById('total-count');
+    const statusMsg = document.getElementById('status-msg');
+
+    let selectedIdx = 0;
+    let camOn = false;
+    let recordingFramesLeft = 0;
+    const samples = [];
+
+    function countFor(cls, cond) {
+      return samples.filter((s) => s.condition === cond && s.hand === cls.hand && s.true_class === cls.id).length;
+    }
+
+    function renderClassGrid() {
+      const cond = selCond.value;
+      classGrid.innerHTML = '';
+      CLASSES.forEach((cls, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `cls-btn ${cls.hand === 'right' ? 'right-cls' : ''} ${idx === selectedIdx ? 'active' : ''}`;
+        b.innerHTML = `<span>${cls.label}</span><span class="cls-cnt">${countFor(cls, cond)}</span>`;
+        b.addEventListener('click', () => {
+          selectedIdx = idx;
+          renderClassGrid();
+          hudTarget.textContent = `Target: ${CLASSES[selectedIdx].label} (${selCond.value})`;
+        });
+        classGrid.appendChild(b);
+      });
+      hudTarget.textContent = `Target: ${CLASSES[selectedIdx].label} (${cond})`;
+      totalCountEl.textContent = String(samples.length);
+      btnExport.disabled = samples.length === 0;
+    }
+
+    selCond.addEventListener('change', renderClassGrid);
+    renderClassGrid();
+
+    function drawPts(lm, color) {
+      const w = cvs.width, h = cvs.height;
+      ctx.fillStyle = color;
+      for (const p of lm) {
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function onResults(res) {
+      cvs.width = vid.videoWidth || 640;
+      cvs.height = vid.videoHeight || 480;
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+      const target = CLASSES[selectedIdx];
+      const cond = selCond.value;
+      const lms = res.multiHandLandmarks || [];
+      const worlds = res.multiHandWorldLandmarks || [];
+      const hnds = res.multiHandedness || [];
+
+      if (lms.length === 0) {
+        hudLive.textContent = 'Live: Tidak ada tangan';
+        return;
+      }
+
+      // Pick matching side or closest hand
+      let chosen = 0;
+      for (let i = 0; i < lms.length; i++) {
+        const lbl = (hnds[i]?.label || '').toLowerCase();
+        if (lbl === target.hand) { chosen = i; break; }
+      }
+
+      const lm = lms[chosen];
+      const wlm = worlds[chosen] || null;
+      const mpLabel = hnds[chosen]?.label || 'Unknown';
+      const mpScore = typeof hnds[chosen]?.score === 'number' ? hnds[chosen].score : 0.9;
+      drawPts(lm, target.hand === 'left' ? '#97affd' : '#ff9f43');
+
+      const aspect = (vid.videoWidth || 640) / (vid.videoHeight || 480);
+      const fs = getFingerStates(lm, wlm, null, aspect);
+      const pred = target.hand === 'left' ? classifyLeftHand(fs) : classifyRightHand(fs);
+      let predLabel = target.hand === 'left' ? (pred?.root || 'IGNORED') : (pred?.key || 'IGNORED');
+      if (predLabel === 'SharpMaj') predLabel = '#Maj';
+      if (predLabel === 'SharpMin') predLabel = '#Min';
+      hudLive.textContent = `Live (${mpLabel} ${(mpScore * 100).toFixed(0)}%): ${predLabel}`;
+
+      if (recordingFramesLeft > 0) {
+        samples.push({
+          condition: cond,
+          hand: target.hand,
+          true_class: target.id,
+          mp_label: mpLabel,
+          mp_score: Number(mpScore.toFixed(4)),
+          aspect: Number(aspect.toFixed(4)),
+          screen_landmarks: lm.map((p) => [Number(p.x.toFixed(5)), Number(p.y.toFixed(5)), Number((p.z || 0).toFixed(5))]),
+          world_landmarks: wlm ? wlm.map((p) => [Number(p.x.toFixed(5)), Number(p.y.toFixed(5)), Number((p.z || 0).toFixed(5))]) : null
+        });
+        recordingFramesLeft--;
+        if (recordingFramesLeft === 0) {
+          btnRec.disabled = false;
+          statusMsg.textContent = `Selesai rekam 40 frame untuk "${target.label}" (${cond}). Silakan pilih kelas berikutnya!`;
+          renderClassGrid();
+        }
+      }
+    }
+
+    async function startRecording() {
+      if (!camOn || recordingFramesLeft > 0) return;
+      btnRec.disabled = true;
+      cdEl.classList.remove('hidden');
+      for (const n of ['2', '1']) {
+        cdEl.textContent = n;
+        await new Promise((r) => setTimeout(r, 450));
+      }
+      cdEl.classList.add('hidden');
+      statusMsg.textContent = `Merekam 40 frame untuk ${CLASSES[selectedIdx].label}... tahan posisi tanganmu!`;
+      recordingFramesLeft = 40;
+    }
+
+    btnRec.addEventListener('click', startRecording);
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && camOn) {
+        e.preventDefault();
+        startRecording();
+      }
+    });
+
+    btnClear.addEventListener('click', () => {
+      samples.length = 0;
+      renderClassGrid();
+      statusMsg.textContent = 'Semua sampel direset.';
+    });
+
+    btnExport.addEventListener('click', () => {
+      const payload = {
+        dataset: 'VocalSign Real Webcam Landmarks',
+        recorded_at: new Date().toISOString(),
+        total_samples: samples.length,
+        samples
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'real_hand_dataset.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      statusMsg.textContent = 'File real_hand_dataset.json diunduh. Simpan ke modeling/eval/data/real_hand_dataset.json lalu jalankan evaluate_model.py!';
+    });
+
+    btnCam.addEventListener('click', async () => {
+      if (camOn) return;
+      btnCam.disabled = true;
+      btnCam.textContent = 'Memuat MediaPipe Full...';
+      try {
+        const hands = new window.Hands({ locateFile: (f) => `/@mediapipe/hands/${f}` });
+        hands.setOptions({
+          selfieMode: true,
+          maxNumHands: 2,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.60
+        });
+        hands.onResults(onResults);
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+        vid.srcObject = stream;
+        await vid.play();
+        camOn = true;
+        btnCam.textContent = 'Kamera Aktif';
+        btnRec.disabled = false;
+
+        let busy = false;
+        const step = async () => {
+          if (!camOn) return;
+          if (!busy && vid.readyState >= 2) {
+            busy = true;
+            try { await hands.send({ image: vid }); } finally { busy = false; }
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      } catch (err) {
+        btnCam.disabled = false;
+        btnCam.textContent = '1. Nyalakan Kamera';
+        statusMsg.textContent = 'Gagal mengakses kamera: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

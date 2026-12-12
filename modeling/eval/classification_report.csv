@@ -1,73 +1,73 @@
-condition,hand,class_id,class_label,precision_pct,recall_pct,f1_pct,support
-Ideal Studio,left,C,C (Index),100.0,100.0,100.0,300
-Ideal Studio,left,D,D (Idx+Mid),100.0,100.0,100.0,300
-Ideal Studio,left,E,E (3 Fingers),100.0,100.0,100.0,300
-Ideal Studio,left,F,F (4 Fingers),100.0,100.0,100.0,300
-Ideal Studio,left,G,G (Open 5),100.0,100.0,100.0,300
-Ideal Studio,left,A,A (Thumb),100.0,100.0,100.0,300
-Ideal Studio,left,B,B (Thm+Idx),100.0,100.0,100.0,300
-Ideal Studio,right,DIAM,DIAM (Fist),100.0,100.0,100.0,300
-Ideal Studio,right,Major,Major (1F),100.0,100.0,100.0,300
-Ideal Studio,right,Minor,Minor (2F),100.0,100.0,100.0,300
-Ideal Studio,right,Dom7,Dom7 (3F),100.0,99.33,99.67,300
-Ideal Studio,right,Maj7,Maj7 (4F),100.0,100.0,100.0,300
-Ideal Studio,right,Min7,Min7 (5F),100.0,100.0,100.0,300
-Ideal Studio,right,#Maj,# Major (T+1F),100.0,100.0,100.0,300
-Ideal Studio,right,#Min,# Minor (T+2F),100.0,100.0,100.0,300
-Ideal Studio,right,Sus4,Sus4 (Shaka),100.0,100.0,100.0,300
-Ideal Studio,right,OctUp,Oct+1 (ThumbsUp),100.0,100.0,100.0,300
-Ideal Studio,right,OctDown,Oct-1 (ThumbsDn),100.0,100.0,100.0,300
-Normal Webcam,left,C,C (Index),100.0,100.0,100.0,300
-Normal Webcam,left,D,D (Idx+Mid),100.0,100.0,100.0,300
-Normal Webcam,left,E,E (3 Fingers),100.0,97.33,98.65,300
-Normal Webcam,left,F,F (4 Fingers),100.0,99.67,99.83,300
-Normal Webcam,left,G,G (Open 5),100.0,100.0,100.0,300
-Normal Webcam,left,A,A (Thumb),100.0,100.0,100.0,300
-Normal Webcam,left,B,B (Thm+Idx),100.0,100.0,100.0,300
-Normal Webcam,right,DIAM,DIAM (Fist),100.0,100.0,100.0,300
-Normal Webcam,right,Major,Major (1F),100.0,100.0,100.0,300
-Normal Webcam,right,Minor,Minor (2F),100.0,99.67,99.83,300
-Normal Webcam,right,Dom7,Dom7 (3F),100.0,97.33,98.65,300
-Normal Webcam,right,Maj7,Maj7 (4F),100.0,99.67,99.83,300
-Normal Webcam,right,Min7,Min7 (5F),100.0,100.0,100.0,300
-Normal Webcam,right,#Maj,# Major (T+1F),100.0,100.0,100.0,300
-Normal Webcam,right,#Min,# Minor (T+2F),100.0,100.0,100.0,300
-Normal Webcam,right,Sus4,Sus4 (Shaka),100.0,100.0,100.0,300
-Normal Webcam,right,OctUp,Oct+1 (ThumbsUp),100.0,99.67,99.83,300
-Normal Webcam,right,OctDown,Oct-1 (ThumbsDn),100.0,99.67,99.83,300
-Low Light / Blur,left,C,C (Index),100.0,100.0,100.0,300
-Low Light / Blur,left,D,D (Idx+Mid),100.0,96.0,97.96,300
-Low Light / Blur,left,E,E (3 Fingers),99.65,93.67,96.56,300
-Low Light / Blur,left,F,F (4 Fingers),98.98,97.0,97.98,300
-Low Light / Blur,left,G,G (Open 5),100.0,99.33,99.67,300
-Low Light / Blur,left,A,A (Thumb),100.0,99.67,99.83,300
-Low Light / Blur,left,B,B (Thm+Idx),100.0,99.67,99.83,300
-Low Light / Blur,right,DIAM,DIAM (Fist),100.0,100.0,100.0,300
-Low Light / Blur,right,Major,Major (1F),100.0,98.33,99.16,300
-Low Light / Blur,right,Minor,Minor (2F),100.0,97.33,98.65,300
-Low Light / Blur,right,Dom7,Dom7 (3F),98.58,92.33,95.35,300
-Low Light / Blur,right,Maj7,Maj7 (4F),100.0,93.33,96.55,300
-Low Light / Blur,right,Min7,Min7 (5F),100.0,100.0,100.0,300
-Low Light / Blur,right,#Maj,# Major (T+1F),100.0,100.0,100.0,300
-Low Light / Blur,right,#Min,# Minor (T+2F),100.0,100.0,100.0,300
-Low Light / Blur,right,Sus4,Sus4 (Shaka),100.0,96.67,98.31,300
-Low Light / Blur,right,OctUp,Oct+1 (ThumbsUp),99.33,99.0,99.17,300
-Low Light / Blur,right,OctDown,Oct-1 (ThumbsDn),100.0,97.67,98.82,300
-Steep Tilt (46°),left,C,C (Index),100.0,98.33,99.16,300
-Steep Tilt (46°),left,D,D (Idx+Mid),99.65,95.0,97.27,300
-Steep Tilt (46°),left,E,E (3 Fingers),96.75,89.33,92.89,300
-Steep Tilt (46°),left,F,F (4 Fingers),98.88,88.33,93.31,300
-Steep Tilt (46°),left,G,G (Open 5),100.0,97.0,98.48,300
-Steep Tilt (46°),left,A,A (Thumb),99.66,98.33,98.99,300
-Steep Tilt (46°),left,B,B (Thm+Idx),100.0,95.67,97.79,300
-Steep Tilt (46°),right,DIAM,DIAM (Fist),98.99,98.33,98.66,300
-Steep Tilt (46°),right,Major,Major (1F),99.66,98.0,98.82,300
-Steep Tilt (46°),right,Minor,Minor (2F),99.65,93.67,96.56,300
-Steep Tilt (46°),right,Dom7,Dom7 (3F),96.79,90.33,93.45,300
-Steep Tilt (46°),right,Maj7,Maj7 (4F),97.75,87.0,92.06,300
-Steep Tilt (46°),right,Min7,Min7 (5F),100.0,95.67,97.79,300
-Steep Tilt (46°),right,#Maj,# Major (T+1F),100.0,94.67,97.26,300
-Steep Tilt (46°),right,#Min,# Minor (T+2F),100.0,96.33,98.13,300
-Steep Tilt (46°),right,Sus4,Sus4 (Shaka),99.63,90.33,94.76,300
-Steep Tilt (46°),right,OctUp,Oct+1 (ThumbsUp),97.11,89.67,93.24,300
-Steep Tilt (46°),right,OctDown,Oct-1 (ThumbsDn),100.0,89.33,94.37,300
+condition,hand,class_id,class_label,precision_pct,recall_pct,f1_pct,loss,support
+Ideal Studio,left,C,C (Index),100.0,99.33,99.67,0.0935,300
+Ideal Studio,left,D,D (Idx+Mid),99.65,94.67,97.09,0.1679,300
+Ideal Studio,left,E,E (3 Fingers),100.0,94.0,96.91,0.2388,300
+Ideal Studio,left,F,F (4 Fingers),100.0,99.67,99.83,0.1158,300
+Ideal Studio,left,G,G (Open 5),100.0,100.0,100.0,0.0359,300
+Ideal Studio,left,A,A (Thumb),100.0,99.33,99.67,0.0432,300
+Ideal Studio,left,B,B (Thm+Idx),100.0,100.0,100.0,0.0629,300
+Ideal Studio,right,DIAM,DIAM (Fist),100.0,99.33,99.67,0.0671,300
+Ideal Studio,right,Major,Major (1F),100.0,97.33,98.65,0.1287,300
+Ideal Studio,right,Minor,Minor (2F),100.0,94.0,96.91,0.2078,300
+Ideal Studio,right,Dom7,Dom7 (3F),100.0,90.0,94.74,0.2569,300
+Ideal Studio,right,Maj7,Maj7 (4F),99.34,99.67,99.5,0.1199,300
+Ideal Studio,right,Min7,Min7 (5F),100.0,100.0,100.0,0.0364,300
+Ideal Studio,right,#Maj,# Major (T+1F),100.0,99.33,99.67,0.1175,300
+Ideal Studio,right,#Min,# Minor (T+2F),100.0,100.0,100.0,0.0833,300
+Ideal Studio,right,Sus4,Sus4 (Shaka),100.0,100.0,100.0,0.0598,300
+Ideal Studio,right,OctUp,Oct+1 (ThumbsUp),100.0,98.0,98.99,0.1309,300
+Ideal Studio,right,OctDown,Oct-1 (ThumbsDn),100.0,99.33,99.67,0.1282,300
+Normal Webcam,left,C,C (Index),100.0,97.33,98.65,0.1599,300
+Normal Webcam,left,D,D (Idx+Mid),100.0,94.0,96.91,0.1759,300
+Normal Webcam,left,E,E (3 Fingers),98.85,85.67,91.79,0.2665,300
+Normal Webcam,left,F,F (4 Fingers),98.65,97.67,98.16,0.1586,300
+Normal Webcam,left,G,G (Open 5),100.0,99.33,99.67,0.0516,300
+Normal Webcam,left,A,A (Thumb),100.0,98.67,99.33,0.0579,300
+Normal Webcam,left,B,B (Thm+Idx),100.0,99.0,99.5,0.0838,300
+Normal Webcam,right,DIAM,DIAM (Fist),100.0,98.33,99.16,0.0891,300
+Normal Webcam,right,Major,Major (1F),99.67,99.33,99.5,0.1373,300
+Normal Webcam,right,Minor,Minor (2F),99.63,90.0,94.57,0.2353,300
+Normal Webcam,right,Dom7,Dom7 (3F),100.0,87.33,93.24,0.2789,300
+Normal Webcam,right,Maj7,Maj7 (4F),98.66,98.0,98.33,0.1547,300
+Normal Webcam,right,Min7,Min7 (5F),100.0,99.33,99.67,0.0503,300
+Normal Webcam,right,#Maj,# Major (T+1F),99.66,97.0,98.31,0.1553,300
+Normal Webcam,right,#Min,# Minor (T+2F),100.0,98.33,99.16,0.1244,300
+Normal Webcam,right,Sus4,Sus4 (Shaka),100.0,98.67,99.33,0.0937,300
+Normal Webcam,right,OctUp,Oct+1 (ThumbsUp),100.0,95.67,97.79,0.1622,300
+Normal Webcam,right,OctDown,Oct-1 (ThumbsDn),100.0,96.0,97.96,0.1677,300
+Low Light / Blur,left,C,C (Index),99.66,96.33,97.97,0.2717,300
+Low Light / Blur,left,D,D (Idx+Mid),99.63,89.67,94.39,0.3415,300
+Low Light / Blur,left,E,E (3 Fingers),96.59,85.0,90.43,0.2939,300
+Low Light / Blur,left,F,F (4 Fingers),98.48,86.67,92.2,0.3012,300
+Low Light / Blur,left,G,G (Open 5),100.0,94.67,97.26,0.2067,300
+Low Light / Blur,left,A,A (Thumb),99.3,95.0,97.1,0.356,300
+Low Light / Blur,left,B,B (Thm+Idx),98.65,97.67,98.16,0.1447,300
+Low Light / Blur,right,DIAM,DIAM (Fist),93.83,96.33,95.07,0.1114,300
+Low Light / Blur,right,Major,Major (1F),99.3,94.0,96.58,0.193,300
+Low Light / Blur,right,Minor,Minor (2F),99.25,88.33,93.47,0.2874,300
+Low Light / Blur,right,Dom7,Dom7 (3F),98.04,83.33,90.09,0.3717,300
+Low Light / Blur,right,Maj7,Maj7 (4F),98.11,86.67,92.04,0.3114,300
+Low Light / Blur,right,Min7,Min7 (5F),100.0,96.0,97.96,0.2433,300
+Low Light / Blur,right,#Maj,# Major (T+1F),99.64,91.0,95.12,0.3683,300
+Low Light / Blur,right,#Min,# Minor (T+2F),100.0,96.67,98.31,0.1864,300
+Low Light / Blur,right,Sus4,Sus4 (Shaka),97.8,89.0,93.19,0.2569,300
+Low Light / Blur,right,OctUp,Oct+1 (ThumbsUp),98.89,89.33,93.87,0.3268,300
+Low Light / Blur,right,OctDown,Oct-1 (ThumbsDn),99.63,90.67,94.94,0.2441,300
+Steep Tilt (46°),left,C,C (Index),98.25,93.67,95.9,0.5609,300
+Steep Tilt (46°),left,D,D (Idx+Mid),96.36,88.33,92.17,0.447,300
+Steep Tilt (46°),left,E,E (3 Fingers),92.78,81.33,86.68,0.4692,300
+Steep Tilt (46°),left,F,F (4 Fingers),96.92,73.33,83.49,0.6184,300
+Steep Tilt (46°),left,G,G (Open 5),100.0,87.0,93.05,0.4175,300
+Steep Tilt (46°),left,A,A (Thumb),97.52,91.67,94.5,0.6871,300
+Steep Tilt (46°),left,B,B (Thm+Idx),100.0,89.0,94.18,0.4367,300
+Steep Tilt (46°),right,DIAM,DIAM (Fist),87.84,96.33,91.89,0.1251,300
+Steep Tilt (46°),right,Major,Major (1F),97.3,84.0,90.16,0.4045,300
+Steep Tilt (46°),right,Minor,Minor (2F),98.08,85.0,91.07,0.3946,300
+Steep Tilt (46°),right,Dom7,Dom7 (3F),88.21,77.33,82.42,0.4201,300
+Steep Tilt (46°),right,Maj7,Maj7 (4F),95.71,74.33,83.68,0.5341,300
+Steep Tilt (46°),right,Min7,Min7 (5F),100.0,85.33,92.09,0.5104,300
+Steep Tilt (46°),right,#Maj,# Major (T+1F),98.38,81.0,88.85,0.3796,300
+Steep Tilt (46°),right,#Min,# Minor (T+2F),98.88,88.0,93.12,0.3669,300
+Steep Tilt (46°),right,Sus4,Sus4 (Shaka),98.31,77.67,86.78,0.4389,300
+Steep Tilt (46°),right,OctUp,Oct+1 (ThumbsUp),93.55,77.33,84.67,0.4153,300
+Steep Tilt (46°),right,OctDown,Oct-1 (ThumbsDn),100.0,78.0,87.64,0.3703,300

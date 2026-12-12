@@ -123,21 +123,62 @@ document.querySelectorAll('input[type=range]').forEach(input => {
   requestAnimationFrame(syncKnobs);
 })();
 
-// Settings (gear) panel
+// Settings (gear) panel with 3 clean UCD tabs (Suara · Vokal · Pengaturan)
 const btnMenu = document.getElementById('btn-menu');
 const menuPanel = document.getElementById('menu-panel');
 function setMenu(open) {
   menuPanel.classList.toggle('hidden', !open);
   btnMenu.setAttribute('aria-expanded', String(open));
 }
+function setMenuTab(tabName) {
+  menuPanel.querySelectorAll('[data-menu-tab]').forEach((tab) => {
+    const active = tab.dataset.menuTab === tabName;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  menuPanel.querySelectorAll('[data-menu-pane]').forEach((pane) => {
+    pane.classList.toggle('hidden', pane.dataset.menuPane !== tabName);
+  });
+}
+menuPanel.querySelectorAll('[data-menu-tab]').forEach((tab) => {
+  tab.addEventListener('click', () => setMenuTab(tab.dataset.menuTab));
+});
 btnMenu.addEventListener('click', () => setMenu(menuPanel.classList.contains('hidden')));
 document.addEventListener('click', e => { if (!menuPanel.contains(e.target) && !btnMenu.contains(e.target)) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); btnMenu.focus(); } });
 window.addEventListener('vocalsign:open-panel', (e) => {
   setMenu(true);
-  const target = document.getElementById(e.detail === 'voice' ? 'panel-voice' : 'panel-presets');
-  if (target) target.scrollIntoView({ behavior: root.dataset.reduced ? 'auto' : 'smooth', block: 'start' });
+  setMenuTab(e.detail === 'voice' ? 'voice' : 'presets');
 });
+
+// HCI Glanceable Quick Gesture Card (slim right-docked card with Kiri | Kanan tabs)
+const btnQuickGuide = document.getElementById('btn-quick-guide');
+const quickGuideDrawer = document.getElementById('quick-guide-drawer');
+const btnCloseGuide = document.getElementById('btn-close-guide');
+if (btnQuickGuide && quickGuideDrawer) {
+  const setQuickGuide = (open) => {
+    quickGuideDrawer.classList.toggle('hidden', !open);
+    btnQuickGuide.setAttribute('aria-expanded', String(open));
+  };
+  const setQgTab = (side) => {
+    quickGuideDrawer.querySelectorAll('[data-qg-tab]').forEach((tab) => {
+      const active = tab.dataset.qgTab === side;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    quickGuideDrawer.querySelectorAll('[data-qg-pane]').forEach((pane) => {
+      pane.classList.toggle('hidden', pane.dataset.qgPane !== side);
+    });
+  };
+  quickGuideDrawer.querySelectorAll('[data-qg-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => setQgTab(tab.dataset.qgTab));
+  });
+  btnQuickGuide.addEventListener('click', () => setQuickGuide(quickGuideDrawer.classList.contains('hidden')));
+  if (btnCloseGuide) btnCloseGuide.addEventListener('click', () => setQuickGuide(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setQuickGuide(false);
+  });
+}
 
 // Sidebar controls
 const presetButtons = document.querySelectorAll('.preset-btn');
@@ -539,20 +580,20 @@ btnToggleEngine.addEventListener('click', async () => {
     btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-wave"/></svg></span><span class="btn-text">Mengaktifkan...</span>`;
     try {
       await audioEngine.init();
-      audioStatusBadge.innerHTML = `<svg class="ic st green"><use href="#i-audio"/></svg><span>Audio: Aktif</span>`;
+      audioStatusBadge.innerHTML = `<svg class="ic st green"><use href="#i-audio"/></svg><span>Audio</span>`;
 
       await setupMediaPipe();
-      cameraStatusBadge.innerHTML = `<svg class="ic st green"><use href="#i-cam"/></svg><span>Kamera: Aktif</span>`;
+      cameraStatusBadge.innerHTML = `<svg class="ic st green"><use href="#i-cam"/></svg><span>Kamera</span>`;
 
       isRunning = true;
       stageMsg.classList.add('hidden');
       btnToggleEngine.classList.add('active');
-      btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-stop"/></svg></span><span class="btn-text">Hentikan Synth</span>`;
+      btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-stop"/></svg></span><span class="btn-text">Hentikan</span>`;
     } catch (err) {
       console.error('Failed to start synth:', err);
       stageMsg.textContent = 'Kamera atau audio gagal menyala: ' + err.message + '. Periksa izin kamera di browser, lalu tekan Mulai lagi.';
       stageMsg.classList.remove('hidden');
-      btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-play"/></svg></span><span class="btn-text">Mulai Gesture Synth</span>`;
+      btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-play"/></svg></span><span class="btn-text">Mulai</span>`;
     }
   } else {
     isRunning = false;
@@ -560,9 +601,9 @@ btnToggleEngine.addEventListener('click', async () => {
     stageMsg.classList.remove('hidden');
     audioEngine.stopChord();
     btnToggleEngine.classList.remove('active');
-    btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-play"/></svg></span><span class="btn-text">Mulai Gesture Synth</span>`;
-    cameraStatusBadge.innerHTML = `<svg class="ic st yellow"><use href="#i-cam"/></svg><span>Kamera: Standby</span>`;
-    audioStatusBadge.innerHTML = `<svg class="ic st red"><use href="#i-mute"/></svg><span>Audio: Nonaktif</span>`;
+    btnToggleEngine.innerHTML = `<span class="btn-icon"><svg class="ic"><use href="#i-play"/></svg></span><span class="btn-text">Mulai</span>`;
+    cameraStatusBadge.innerHTML = `<svg class="ic st yellow"><use href="#i-cam"/></svg><span>Kamera</span>`;
+    audioStatusBadge.innerHTML = `<svg class="ic st red"><use href="#i-mute"/></svg><span>Audio</span>`;
   }
 });
 

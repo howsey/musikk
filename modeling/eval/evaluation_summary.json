@@ -1,8 +1,10 @@
 {
   "model": "MediaPipe Hands Full (TFLite) + 3D Metacarpal RBF Softmax v3 (Strict OOD + L/R Tracker + \ud83d\udc4d/\ud83d\udc4e Octave)",
+  "data_source": "synthetic_3d_simulation",
+  "total_samples": 21600,
   "ood_validation": {
-    "left_invalid_pose_rejection_pct": 99.64,
-    "right_invalid_pose_rejection_pct": 99.05,
+    "left_invalid_pose_rejection_pct": 96.9,
+    "right_invalid_pose_rejection_pct": 94.88,
     "sideways_thumb_rejection_pct": 100.0
   },
   "left_right_separation": {
@@ -12,57 +14,81 @@
   "conditions": {
     "studio": {
       "left": {
-        "accuracy_v2_pct": 100.0,
-        "accuracy_v1_pct": 93.86,
-        "macro_f1_pct": 100.0,
-        "left_fist_ignored_rate_pct": 100.0
+        "accuracy_v2_pct": 98.14,
+        "accuracy_v1_pct": 89.86,
+        "macro_precision_pct": 99.95,
+        "macro_recall_pct": 98.14,
+        "macro_f1_pct": 99.02,
+        "cross_entropy_loss": 0.1083,
+        "left_fist_ignored_rate_pct": 99.67
       },
       "right": {
-        "accuracy_v2_pct": 99.94,
-        "accuracy_v1_pct": 33.88,
-        "macro_f1_pct": 99.97,
+        "accuracy_v2_pct": 97.91,
+        "accuracy_v1_pct": 31.73,
+        "macro_precision_pct": 99.94,
+        "macro_recall_pct": 97.91,
+        "macro_f1_pct": 98.89,
+        "cross_entropy_loss": 0.1215,
         "left_fist_ignored_rate_pct": null
       }
     },
     "normal": {
       "left": {
-        "accuracy_v2_pct": 99.57,
-        "accuracy_v1_pct": 78.38,
-        "macro_f1_pct": 99.78,
+        "accuracy_v2_pct": 95.95,
+        "accuracy_v1_pct": 65.9,
+        "macro_precision_pct": 99.64,
+        "macro_recall_pct": 95.95,
+        "macro_f1_pct": 97.71,
+        "cross_entropy_loss": 0.1363,
         "left_fist_ignored_rate_pct": 100.0
       },
       "right": {
-        "accuracy_v2_pct": 99.64,
-        "accuracy_v1_pct": 27.55,
-        "macro_f1_pct": 99.82,
+        "accuracy_v2_pct": 96.18,
+        "accuracy_v1_pct": 22.88,
+        "macro_precision_pct": 99.78,
+        "macro_recall_pct": 96.18,
+        "macro_f1_pct": 97.91,
+        "cross_entropy_loss": 0.1499,
         "left_fist_ignored_rate_pct": null
       }
     },
     "lowlight": {
       "left": {
-        "accuracy_v2_pct": 97.9,
-        "accuracy_v1_pct": 47.95,
-        "macro_f1_pct": 98.83,
-        "left_fist_ignored_rate_pct": 100.0
+        "accuracy_v2_pct": 92.14,
+        "accuracy_v1_pct": 36.29,
+        "macro_precision_pct": 98.9,
+        "macro_recall_pct": 92.14,
+        "macro_f1_pct": 95.36,
+        "cross_entropy_loss": 0.2737,
+        "left_fist_ignored_rate_pct": 99.33
       },
       "right": {
-        "accuracy_v2_pct": 97.7,
-        "accuracy_v1_pct": 15.42,
-        "macro_f1_pct": 98.73,
+        "accuracy_v2_pct": 91.03,
+        "accuracy_v1_pct": 12.67,
+        "macro_precision_pct": 98.59,
+        "macro_recall_pct": 91.03,
+        "macro_f1_pct": 94.6,
+        "cross_entropy_loss": 0.2637,
         "left_fist_ignored_rate_pct": null
       }
     },
     "steep": {
       "left": {
-        "accuracy_v2_pct": 94.57,
-        "accuracy_v1_pct": 26.1,
-        "macro_f1_pct": 96.84,
-        "left_fist_ignored_rate_pct": 99.67
+        "accuracy_v2_pct": 86.33,
+        "accuracy_v1_pct": 19.71,
+        "macro_precision_pct": 97.4,
+        "macro_recall_pct": 86.33,
+        "macro_f1_pct": 91.43,
+        "cross_entropy_loss": 0.5195,
+        "left_fist_ignored_rate_pct": 97.67
       },
       "right": {
-        "accuracy_v2_pct": 93.03,
-        "accuracy_v1_pct": 8.55,
-        "macro_f1_pct": 95.92,
+        "accuracy_v2_pct": 82.21,
+        "accuracy_v1_pct": 8.33,
+        "macro_precision_pct": 96.02,
+        "macro_recall_pct": 82.21,
+        "macro_f1_pct": 88.4,
+        "cross_entropy_loss": 0.3963,
         "left_fist_ignored_rate_pct": null
       }
     }

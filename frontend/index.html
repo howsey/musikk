@@ -18,33 +18,382 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></symbol><symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol><symbol id="i-audio" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></symbol><symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol></defs></svg>
   <div class="fluid-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <section class="landing screen" id="landing">
-    <svg id="contour" class="l-contours" aria-hidden="true"></svg>
-    <nav class="l-nav" aria-label="Navigasi utama">
-      <button class="l-brand" type="button" data-scroll-top aria-label="VocalSign ke atas"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>VocalSign</span></button>
-      <div class="l-links">
-        <a href="#fitur" data-spotlight="fitur">Fitur</a>
-        <a href="#fitur-instrumen" data-spotlight="fitur-instrumen">Instrumen</a>
-        <button type="button" data-go="tutorial">Tutorial</button>
+    <div class="hero-zone" id="home">
+      <svg id="hero-wave-svg" class="hero-wave-svg" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <nav class="l-nav" aria-label="Navigasi utama">
+        <button class="l-brand" type="button" data-scroll-top aria-label="VocalSign ke atas"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>VocalSign</span></button>
+        <div class="l-links" id="landing-nav-links">
+          <a href="#home" class="is-active" data-nav="home">Home</a>
+          <a href="#about" data-nav="about">About us</a>
+          <a href="#cara-pakai" data-nav="cara-pakai">Cara pakai</a>
+          <a href="#akurasi" data-nav="akurasi">Akurasi</a>
+        </div>
+        <div class="l-actions">
+          <button id="btn-landing-mode" class="icon-btn" type="button" aria-label="Ganti ke mode terang"><svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr-only">Ganti ke mode terang</span></button>
+          <button class="outline-btn l-try-btn" type="button" data-go="app">Coba langsung</button>
+          <button class="primary-btn" type="button" data-go="auth">Masuk</button>
+        </div>
+      </nav>
+      <div class="l-hero">
+        <div class="l-copy">
+          <h2>Suara &amp; isyarat jadi musik.</h2>
+          <p>Mainkan chord lewat gestur tangan atau suaramu sendiri.</p>
+          <div class="l-cta">
+            <button class="primary-btn" type="button" data-go="app">Mulai</button>
+            <a class="outline-btn l-cta-link" href="#cara-pakai" data-nav="cara-pakai">Cara pakai</a>
+          </div>
+        </div>
+        <div class="l-art"><span class="mascot hoverable" id="hero-bird-mascot" data-mood="standby"><img class="m-standby" src="/assets/vocalsign_bird_standby.svg" alt="Maskot burung VocalSign"><img class="m-grooving" src="/assets/vocalsign_bird_grooving.svg" alt=""><img class="m-diam" src="/assets/vocalsign_bird_mute.svg" alt=""></span></div>
       </div>
-      <div class="l-actions">
-        <button id="btn-landing-mode" class="icon-btn" type="button" aria-label="Ganti ke mode terang"><svg class="ic ic-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ic-moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr-only">Ganti ke mode terang</span></button>
-        <button class="outline-btn l-try-btn" type="button" data-go="app">Coba langsung</button>
-        <button class="primary-btn" type="button" data-go="auth">Masuk</button>
-      </div>
-    </nav>
-    <div class="l-hero">
-      <div class="l-copy">
-        <h2>Suara &amp; isyarat jadi musik.</h2>
-        <p>Mainkan chord lewat gestur tangan atau suaramu sendiri.</p>
-        <div class="l-cta"><button class="primary-btn" type="button" data-go="app">Mulai</button><button class="outline-btn" type="button" data-go="tutorial">Tutorial</button></div>
-      </div>
-      <div class="l-art"><span class="mascot hoverable" data-mood="standby"><img class="m-standby" src="/assets/vocalsign_bird_standby.svg" alt="Maskot burung VocalSign"><img class="m-grooving" src="/assets/vocalsign_bird_grooving.svg" alt=""><img class="m-diam" src="/assets/vocalsign_bird_mute.svg" alt=""></span></div>
+      <ul class="l-features" id="fitur">
+        <li><a class="feature-card" href="#cara-pakai" data-nav="cara-pakai"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><div><b>Gestur ke chord</b><span>Dua tangan di kamera</span></div></a></li>
+        <li><button class="feature-card" type="button" data-go="app" data-panel="voice"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><div><b>Suara jadi instrumen</b><span>Rekam satu nada saja</span></div></button></li>
+        <li id="fitur-instrumen"><button class="feature-card" type="button" data-go="app" data-panel="presets"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg><div><b>Multi-instrumen</b><span>Synth, piano, bass, gitar</span></div></button></li>
+      </ul>
     </div>
-    <ul class="l-features" id="fitur">
-      <li><button class="feature-card" type="button" data-go="tutorial"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><div><b>Gestur ke chord</b><span>Dua tangan di kamera</span></div></button></li>
-      <li><button class="feature-card" type="button" data-go="app" data-panel="voice"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><div><b>Suara jadi instrumen</b><span>Rekam satu nada saja</span></div></button></li>
-      <li id="fitur-instrumen"><button class="feature-card" type="button" data-go="app" data-panel="presets"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg><div><b>Multi-instrumen</b><span>Synth, piano, bass, gitar</span></div></button></li>
-    </ul>
+
+    <!-- ABOUT US (VISUAL-FIRST & CLEAN) -->
+    <div class="lp-eq-divider" aria-hidden="true">
+      <span class="eq-rule"></span>
+      <span class="eq-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="eq-rule"></span>
+    </div>
+    <section class="lp-section lp-section-seamless" id="about" aria-labelledby="about-title">
+      <div class="lp-sec-head">
+        <span class="lp-eyebrow">About us</span>
+        <h2 class="lp-sec-title" id="about-title">Tentang VocalSign</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy-card">
+          <div>
+            <h3>Musik dari gerakan &amp; suaramu.</h3>
+            <p>VocalSign mengubah kamera biasa dan rekaman suaramu menjadi instrumen chord real-time — tanpa keyboard MIDI atau instalasi tambahan.</p>
+          </div>
+          <div class="about-stats">
+            <div class="stat-mini"><strong class="c-left">0 Alat</strong><span>Cukup kamera</span></div>
+            <div class="stat-mini"><strong class="c-right">18 Gestur</strong><span>Kiri &amp; kanan</span></div>
+            <div class="stat-mini"><strong class="c-ok">60 FPS</strong><span>Langsung bunyi</span></div>
+          </div>
+        </div>
+        <div class="about-visual-card">
+          <div class="av-label"><span>Cara VocalSign bekerja</span></div>
+          <div class="av-diagram">
+            <svg viewBox="0 0 680 154" fill="none" role="img" aria-label="Alur VocalSign: Kamera dan Suara ke VocalSign Engine menjadi Musik Real-Time">
+              <rect x="8" y="14" width="172" height="126" rx="14" class="diag-node"/>
+              <circle cx="62" cy="58" r="20" class="diag-circ-l"/>
+              <rect x="52" y="51" width="12" height="14" rx="2.5" stroke="var(--left)" stroke-width="1.8"/>
+              <path d="M67 54l4 4-4 4" stroke="var(--left)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="126" cy="58" r="20" class="diag-circ-r"/>
+              <rect x="122" y="47" width="8" height="13" rx="4" stroke="var(--right)" stroke-width="1.8"/>
+              <path d="M117 57a9 9 0 0 0 18 0M126 66v4" stroke="var(--right)" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="94" y="106" text-anchor="middle" class="diag-title">Kamera &amp; Suara</text>
+              <text x="94" y="124" text-anchor="middle" class="diag-sub">Gestur + rekaman vokal</text>
+
+              <path d="M192 77 H236 M236 77 L228 70 M236 77 L228 84" stroke="var(--left)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <rect x="248" y="14" width="184" height="126" rx="14" class="diag-core"/>
+              <g transform="translate(306, 30)">
+                <rect x="0" y="12" width="6" height="22" rx="3" fill="var(--left)" opacity="0.6"/>
+                <rect x="12" y="4" width="6" height="38" rx="3" fill="var(--left)"/>
+                <rect x="24" y="14" width="6" height="28" rx="3" fill="var(--ink)"/>
+                <rect x="36" y="20" width="6" height="22" rx="3" fill="var(--right)"/>
+                <rect x="48" y="8" width="6" height="34" rx="3" fill="var(--right)"/>
+                <rect x="60" y="15" width="6" height="18" rx="3" fill="var(--ok)" opacity="0.85"/>
+              </g>
+              <text x="340" y="106" text-anchor="middle" class="diag-title">VocalSign Engine</text>
+              <text x="340" y="124" text-anchor="middle" class="diag-sub accent">Deteksi 3D + Autotune C–B</text>
+
+              <path d="M444 77 H488 M488 77 L480 70 M488 77 L480 84" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <rect x="500" y="14" width="172" height="126" rx="14" class="diag-node"/>
+              <path d="M532 42 Q546 26 560 42 T588 42 T616 42 T640 42" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round"/>
+              <g transform="translate(534, 54)">
+                <rect x="0" y="0" width="14" height="24" rx="2.5" class="mini-wkey"/>
+                <rect x="16" y="0" width="14" height="24" rx="2.5" fill="var(--right)"/>
+                <rect x="32" y="0" width="14" height="24" rx="2.5" class="mini-wkey"/>
+                <rect x="48" y="0" width="14" height="24" rx="2.5" fill="var(--left)"/>
+                <rect x="64" y="0" width="14" height="24" rx="2.5" class="mini-wkey"/>
+                <rect x="80" y="0" width="14" height="24" rx="2.5" fill="var(--left)"/>
+                <rect x="96" y="0" width="14" height="24" rx="2.5" class="mini-wkey"/>
+                <rect x="10" y="0" width="8" height="14" rx="1.5" fill="var(--chord-bg)"/>
+                <rect x="26" y="0" width="8" height="14" rx="1.5" fill="var(--chord-bg)"/>
+                <rect x="58" y="0" width="8" height="14" rx="1.5" fill="var(--chord-bg)"/>
+                <rect x="74" y="0" width="8" height="14" rx="1.5" fill="var(--chord-bg)"/>
+              </g>
+              <text x="586" y="106" text-anchor="middle" class="diag-title">Musik Real-Time</text>
+              <text x="586" y="124" text-anchor="middle" class="diag-sub">Chord penuh &amp; filter tone</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARA PAKAI + DAFTAR GESTUR INTERAKTIF (DIGABUNG JADI 1) -->
+    <div class="lp-eq-divider is-amber" aria-hidden="true">
+      <span class="eq-rule"></span>
+      <span class="eq-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="eq-rule"></span>
+    </div>
+    <section class="lp-section lp-section-seamless" id="cara-pakai" aria-labelledby="cara-pakai-title">
+      <div class="lp-sec-head">
+        <span class="lp-eyebrow">Cara pakai</span>
+        <h2 class="lp-sec-title" id="cara-pakai-title">Empat langkah singkat</h2>
+      </div>
+
+      <div class="steps-flow">
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill">01</span>
+            <svg viewBox="0 0 160 84" fill="none" aria-hidden="true">
+              <rect x="24" y="10" width="112" height="64" rx="10" class="sv-box"/>
+              <path d="M34 22V16H40M126 22V16H120M34 62V68H40M126 62V68H120" stroke="var(--left)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="62" cy="44" r="11" class="diag-circ-l"/>
+              <rect x="87" y="33" width="22" height="22" rx="6" class="diag-circ-r"/>
+              <circle cx="80" cy="18" r="2.5" fill="var(--ok)"/>
+            </svg>
+          </div>
+          <h3>Buka kamera</h3>
+          <p>Posisikan kedua tangan</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--left)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-left">02</span>
+            <svg viewBox="0 0 170 86" fill="none" aria-hidden="true">
+              <g stroke="var(--left)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M46 68 L30 48 M46 68 L38 22 M46 68 L48 18 M46 68 L58 24 M46 68 L66 36"/>
+                <circle cx="46" cy="68" r="3.5" fill="var(--left)"/><circle cx="38" cy="22" r="3" fill="var(--left)"/><circle cx="48" cy="18" r="3" fill="var(--left)"/><circle cx="58" cy="24" r="3" fill="var(--left)"/>
+              </g>
+              <rect x="82" y="22" width="72" height="42" rx="9" class="sv-box"/>
+              <text x="118" y="49" text-anchor="middle" fill="var(--left)" class="sv-label-lg">C – B</text>
+            </svg>
+          </div>
+          <h3>Tangan kiri</h3>
+          <p>Pilih nada dasar</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--right)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-right">03</span>
+            <svg viewBox="0 0 184 86" fill="none" aria-hidden="true">
+              <g stroke="var(--right)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M44 68 L34 24 M44 68 L44 20 M44 68 L54 24 M44 68 L64 34"/>
+                <rect x="41" y="65" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="31" y="21" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="41" y="17" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="51" y="21" width="6" height="6" rx="1.5" fill="var(--right)"/>
+              </g>
+              <rect x="78" y="16" width="90" height="24" rx="7" class="sv-box"/>
+              <text x="123" y="32" text-anchor="middle" fill="var(--right)" class="sv-mono">Maj · Min · 7</text>
+              <rect x="78" y="46" width="90" height="24" rx="7" class="sv-box"/>
+              <text x="123" y="62" text-anchor="middle" fill="var(--ink)" class="sv-mono">Diam · Oct ±1</text>
+            </svg>
+          </div>
+          <h3>Tangan kanan</h3>
+          <p>Chord, diam &amp; oktaf</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-ok">04</span>
+            <svg viewBox="0 0 176 86" fill="none" aria-hidden="true">
+              <path d="M18 30 Q30 12 42 30 T66 30 T90 30 T114 30 T138 30 T158 30" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <g transform="translate(26,46)">
+                <rect x="0" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="18" y="0" width="16" height="28" rx="3" fill="var(--right)"/><rect x="36" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="54" y="0" width="16" height="28" rx="3" fill="var(--left)"/><rect x="72" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="90" y="0" width="16" height="28" rx="3" fill="var(--left)"/><rect x="108" y="0" width="16" height="28" rx="3" class="mini-wkey"/>
+                <rect x="11" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="29" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="65" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="83" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="101" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/>
+              </g>
+            </svg>
+          </div>
+          <h3>Langsung bunyi</h3>
+          <p>Mainkan &amp; atur tone</p>
+        </div>
+      </div>
+
+      <div class="guide-subhead">
+        <h3>Daftar gestur &amp; simulasi chord</h3>
+      </div>
+
+      <div class="guide-shell" aria-live="polite">
+        <div class="sim-bar">
+          <div class="sim-box left">
+            <div><small>Tangan kiri</small><strong id="lp-sim-root">G</strong></div>
+            <span id="lp-sim-left-desc">5 jari</span>
+          </div>
+          <div class="sim-op" aria-hidden="true">+</div>
+          <div class="sim-box right">
+            <div><small>Tangan kanan</small><strong id="lp-sim-qual">Maj7</strong></div>
+            <span id="lp-sim-right-desc">4 jari</span>
+          </div>
+          <div class="sim-op" aria-hidden="true">=</div>
+          <div class="sim-box res" id="lp-sim-result-box">
+            <div><small>Hasil chord</small><strong id="lp-sim-chord">Gmaj7</strong></div>
+            <span id="lp-sim-notes">G · B · D · F♯</span>
+          </div>
+        </div>
+
+        <div class="guide-cols">
+          <div class="g-col">
+            <div class="g-col-head">
+              <span class="g-tag left">Tangan kiri · Nada dasar</span>
+              <span>7 pola (C – B)</span>
+            </div>
+            <div class="g-mini-grid" id="lp-left-grid"></div>
+          </div>
+
+          <div class="g-col">
+            <div class="g-col-head">
+              <span class="g-tag right">Tangan kanan · Chord &amp; kontrol</span>
+              <span>8 chord + Diam + Oktaf</span>
+            </div>
+            <div class="g-mini-grid" id="lp-right-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AKURASI & EVALUASI MODEL (6 METRIK · VISUAL-FIRST & UCD) -->
+    <div class="lp-eq-divider is-mint" aria-hidden="true">
+      <span class="eq-rule"></span>
+      <span class="eq-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="eq-rule"></span>
+    </div>
+    <section class="lp-section lp-section-seamless lp-section-last" id="akurasi" aria-labelledby="akurasi-title">
+      <div class="eval-head-row">
+        <div class="lp-sec-head">
+          <span class="lp-eyebrow">Akurasi</span>
+          <h2 class="lp-sec-title" id="akurasi-title">Evaluasi model</h2>
+        </div>
+
+        <div class="eval-controls" aria-label="Pilih tangan">
+          <div class="eval-seg" id="eval-hand-tabs" role="tablist" aria-label="Pilih tangan">
+            <button type="button" class="eval-seg-btn is-active" role="tab" data-eval-hand="left" aria-selected="true">Kiri · 7</button>
+            <button type="button" class="eval-seg-btn" role="tab" data-eval-hand="right" aria-selected="false">Kanan · 11</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Visual KPI Cards: Accuracy, Precision, Recall, F1-Score, Cross-Entropy Loss -->
+      <div class="eval-kpi-grid" aria-live="polite">
+        <article class="eval-kpi-card">
+          <div class="eval-kpi-top">
+            <span class="eval-kpi-name">Accuracy</span>
+            <span class="eval-kpi-tag">↑</span>
+          </div>
+          <strong class="eval-kpi-val" id="eval-val-acc">93.14%</strong>
+          <div class="eval-kpi-track"><span class="eval-kpi-fill" id="eval-bar-acc" style="width:93.14%"></span></div>
+          <span class="eval-kpi-hint">Prediksi tepat</span>
+        </article>
+
+        <article class="eval-kpi-card">
+          <div class="eval-kpi-top">
+            <span class="eval-kpi-name">Precision</span>
+            <span class="eval-kpi-tag">↑</span>
+          </div>
+          <strong class="eval-kpi-val" id="eval-val-prec">98.97%</strong>
+          <div class="eval-kpi-track"><span class="eval-kpi-fill" id="eval-bar-prec" style="width:98.97%"></span></div>
+          <span class="eval-kpi-hint">Positif akurat</span>
+        </article>
+
+        <article class="eval-kpi-card">
+          <div class="eval-kpi-top">
+            <span class="eval-kpi-name">Recall</span>
+            <span class="eval-kpi-tag">↑</span>
+          </div>
+          <strong class="eval-kpi-val" id="eval-val-rec">93.14%</strong>
+          <div class="eval-kpi-track"><span class="eval-kpi-fill" id="eval-bar-rec" style="width:93.14%"></span></div>
+          <span class="eval-kpi-hint">Gestur tertangkap</span>
+        </article>
+
+        <article class="eval-kpi-card">
+          <div class="eval-kpi-top">
+            <span class="eval-kpi-name">F1-Score</span>
+            <span class="eval-kpi-tag is-ok">↑</span>
+          </div>
+          <strong class="eval-kpi-val c-ok" id="eval-val-f1">95.88%</strong>
+          <div class="eval-kpi-track"><span class="eval-kpi-fill is-ok" id="eval-bar-f1" style="width:95.88%"></span></div>
+          <span class="eval-kpi-hint">Keseimbangan</span>
+        </article>
+
+        <article class="eval-kpi-card is-loss">
+          <div class="eval-kpi-top">
+            <span class="eval-kpi-name">Loss</span>
+            <span class="eval-kpi-tag is-loss">Log-Loss ↓</span>
+          </div>
+          <strong class="eval-kpi-val" id="eval-val-loss">0.2595</strong>
+          <div class="eval-kpi-track"><span class="eval-kpi-fill is-loss" id="eval-bar-loss" style="width:46.3%"></span></div>
+          <span class="eval-kpi-hint">Kesalahan prediksi</span>
+        </article>
+      </div>
+
+      <!-- 2 Visual Panels: Unified Confusion Matrix & Per-Class Average Accuracy -->
+      <div class="eval-vis-grid">
+        <div class="acc-panel eval-cm-panel">
+          <div class="chart-head">
+            <h3>Confusion Matrix</h3>
+            <span class="chart-pill" id="eval-cm-pill">7 × 8 · Tangan Kiri</span>
+          </div>
+          <div class="eval-cm-scroll">
+            <div class="eval-cm-grid" id="eval-cm-grid" role="grid" aria-label="Confusion Matrix gabungan 4 kondisi"></div>
+          </div>
+          <div class="eval-cm-foot">
+            <span class="eval-cm-inspect" id="eval-cm-inspect">Arahkan ke kotak untuk lihat detail kelas</span>
+            <div class="eval-cm-swatches" aria-hidden="true">
+              <span class="cm-sw hit">Tepat</span>
+              <span class="cm-sw ood">OOD / Salah</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-panel eval-trend-panel">
+          <div class="chart-head">
+            <h3>Akurasi per gestur</h3>
+            <span class="chart-pill" id="eval-avg-pill">Akurasi 93.1%</span>
+          </div>
+          <svg class="eval-trend-svg" id="eval-trend-svg" viewBox="0 0 540 226" fill="none" role="img" aria-label="Grafik akurasi per gestur"></svg>
+          <div class="eval-meta-pills">
+            <span class="eval-meta-pill"><strong>95.9%</strong> Tolak gerak acak</span>
+            <span class="eval-meta-pill"><strong>21.600</strong> Sampel uji</span>
+            <span class="eval-meta-pill"><strong>Simulasi 3D</strong> Benchmark</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLEAN ANIMATED MUSICAL FOOTER SIGN-OFF -->
+    <footer class="lp-footer">
+      <div class="lp-footer-inner">
+        <div class="lp-footer-brand">
+          <img src="/assets/logo-icon.png" alt="" width="26" height="26">
+          <span>VocalSign</span>
+          <small>Suara &amp; isyarat jadi musik</small>
+        </div>
+        <svg class="lp-footer-keys" viewBox="0 0 168 30" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="18" height="26" rx="3" class="fk-w fk-arp-1"/>
+          <rect x="22" y="2" width="18" height="26" rx="3" class="fk-w"/>
+          <rect x="42" y="2" width="18" height="26" rx="3" class="fk-w fk-arp-2"/>
+          <rect x="62" y="2" width="18" height="26" rx="3" class="fk-w"/>
+          <rect x="82" y="2" width="18" height="26" rx="3" class="fk-w fk-arp-3"/>
+          <rect x="102" y="2" width="18" height="26" rx="3" class="fk-w"/>
+          <rect x="122" y="2" width="18" height="26" rx="3" class="fk-w fk-arp-4"/>
+          <rect x="142" y="2" width="18" height="26" rx="3" class="fk-w"/>
+          <rect x="15" y="2" width="11" height="15" rx="2" class="fk-b"/>
+          <rect x="35" y="2" width="11" height="15" rx="2" class="fk-b"/>
+          <rect x="75" y="2" width="11" height="15" rx="2" class="fk-b"/>
+          <rect x="95" y="2" width="11" height="15" rx="2" class="fk-b"/>
+          <rect x="115" y="2" width="11" height="15" rx="2" class="fk-b"/>
+        </svg>
+        <button class="outline-btn small" type="button" data-go="app">Buka studio</button>
+      </div>
+    </footer>
   </section>
 
   <section class="menu screen" id="menu">
@@ -62,8 +411,8 @@
   </section>
 
   <section class="tutorial screen" id="tutorial">
-    <nav class="l-nav tut-nav" aria-label="Navigasi tutorial">
-      <div class="l-brand"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>Panduan Gestur</span></div>
+    <nav class="l-nav tut-nav" aria-label="Navigasi panduan">
+      <div class="l-brand"><img src="/assets/logo-icon.png" alt="" width="36" height="36"><span>Panduan</span></div>
       <div class="l-actions">
         <button class="outline-btn" type="button" data-back>Kembali</button>
         <button class="primary-btn" type="button" data-go="app">Mulai main</button>
@@ -71,69 +420,128 @@
     </nav>
 
     <div class="tut-wrap">
-      <header class="tut-head">
-        <h2>Cara main dalam 3 langkah</h2>
-        <p>Tangan kiri memilih nada dasar, tangan kanan menentukan jenis chord.</p>
-      </header>
+      <div class="lp-sec-head">
+        <span class="lp-eyebrow">Cara pakai</span>
+        <h2 class="lp-sec-title">Empat langkah singkat</h2>
+      </div>
 
-      <ol class="tut-steps">
-        <li><span class="tut-num">1</span><div><b>Izinkan kamera</b><span>Posisikan kedua tangan terlihat jelas di layar.</span></div></li>
-        <li><span class="tut-num">2</span><div><b>Gabungkan gestur</b><span>Tangan kiri pilih nada, tangan kanan pilih warna chord.</span></div></li>
-        <li><span class="tut-num">3</span><div><b>Kepalkan tangan kanan</b><span>Untuk diam atau menghentikan suara seketika.</span></div></li>
-      </ol>
-
-      <div class="tut-formula" aria-live="polite">
-        <div class="tut-formula-head">
-          <span class="tut-formula-label">Simulasi kombinasi</span>
-          <span class="tut-formula-hint">Klik gestur di bawah untuk lihat hasilnya</span>
+      <div class="steps-flow">
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill">01</span>
+            <svg viewBox="0 0 160 84" fill="none" aria-hidden="true">
+              <rect x="24" y="10" width="112" height="64" rx="10" class="sv-box"/>
+              <path d="M34 22V16H40M126 22V16H120M34 62V68H40M126 62V68H120" stroke="var(--left)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="62" cy="44" r="11" class="diag-circ-l"/>
+              <rect x="87" y="33" width="22" height="22" rx="6" class="diag-circ-r"/>
+              <circle cx="80" cy="18" r="2.5" fill="var(--ok)"/>
+            </svg>
+          </div>
+          <h3>Buka kamera</h3>
+          <p>Posisikan kedua tangan</p>
         </div>
-        <div class="tut-formula-row">
-          <div class="tut-pill left">
-            <small>Tangan kiri</small>
-            <strong id="tut-sim-root">C</strong>
-            <span id="tut-sim-left-desc">Telunjuk</span>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--left)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-left">02</span>
+            <svg viewBox="0 0 170 86" fill="none" aria-hidden="true">
+              <g stroke="var(--left)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M46 68 L30 48 M46 68 L38 22 M46 68 L48 18 M46 68 L58 24 M46 68 L66 36"/>
+                <circle cx="46" cy="68" r="3.5" fill="var(--left)"/><circle cx="38" cy="22" r="3" fill="var(--left)"/><circle cx="48" cy="18" r="3" fill="var(--left)"/><circle cx="58" cy="24" r="3" fill="var(--left)"/>
+              </g>
+              <rect x="82" y="22" width="72" height="42" rx="9" class="sv-box"/>
+              <text x="118" y="49" text-anchor="middle" fill="var(--left)" class="sv-label-lg">C – B</text>
+            </svg>
           </div>
-          <span class="tut-op" aria-hidden="true">+</span>
-          <div class="tut-pill right">
-            <small>Tangan kanan</small>
-            <strong id="tut-sim-qual">Major</strong>
-            <span id="tut-sim-right-desc">Telunjuk</span>
+          <h3>Tangan kiri</h3>
+          <p>Pilih nada dasar</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--right)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-right">03</span>
+            <svg viewBox="0 0 184 86" fill="none" aria-hidden="true">
+              <g stroke="var(--right)" stroke-width="2.6" stroke-linecap="round">
+                <path d="M44 68 L34 24 M44 68 L44 20 M44 68 L54 24 M44 68 L64 34"/>
+                <rect x="41" y="65" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="31" y="21" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="41" y="17" width="6" height="6" rx="1.5" fill="var(--right)"/><rect x="51" y="21" width="6" height="6" rx="1.5" fill="var(--right)"/>
+              </g>
+              <rect x="78" y="16" width="90" height="24" rx="7" class="sv-box"/>
+              <text x="123" y="32" text-anchor="middle" fill="var(--right)" class="sv-mono">Maj · Min · 7</text>
+              <rect x="78" y="46" width="90" height="24" rx="7" class="sv-box"/>
+              <text x="123" y="62" text-anchor="middle" fill="var(--ink)" class="sv-mono">Diam · Oct ±1</text>
+            </svg>
           </div>
-          <span class="tut-op" aria-hidden="true">=</span>
-          <div class="tut-pill result" id="tut-sim-result-box">
-            <small>Hasil chord</small>
-            <strong id="tut-sim-chord">C</strong>
-            <span id="tut-sim-notes">C · E · G</span>
+          <h3>Tangan kanan</h3>
+          <p>Chord, diam &amp; oktaf</p>
+        </div>
+
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M4 14H23M23 14L17 8M23 14L17 20" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-visual">
+            <span class="step-num-pill c-ok">04</span>
+            <svg viewBox="0 0 176 86" fill="none" aria-hidden="true">
+              <path d="M18 30 Q30 12 42 30 T66 30 T90 30 T114 30 T138 30 T158 30" stroke="var(--ok)" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <g transform="translate(26,46)">
+                <rect x="0" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="18" y="0" width="16" height="28" rx="3" fill="var(--right)"/><rect x="36" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="54" y="0" width="16" height="28" rx="3" fill="var(--left)"/><rect x="72" y="0" width="16" height="28" rx="3" class="mini-wkey"/><rect x="90" y="0" width="16" height="28" rx="3" fill="var(--left)"/><rect x="108" y="0" width="16" height="28" rx="3" class="mini-wkey"/>
+                <rect x="11" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="29" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="65" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="83" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/><rect x="101" y="0" width="10" height="16" rx="2" fill="var(--chord-bg)"/>
+              </g>
+            </svg>
           </div>
+          <h3>Langsung bunyi</h3>
+          <p>Mainkan &amp; atur tone</p>
         </div>
       </div>
 
-      <div class="tut">
-        <section class="tut-panel left" id="tut-left" aria-labelledby="tut-left-title">
-          <div class="tut-panel-head">
-            <span class="tut-tag left">Tangan Kiri</span>
-            <h3 id="tut-left-title">Pilih Nada Dasar (C – B)</h3>
-          </div>
-          <p class="tut-panel-desc">Angkat jari sesuai pola biru di bawah untuk memilih nada dasar.</p>
-          <div class="tut-grid" id="tut-left-list"></div>
-        </section>
-
-        <section class="tut-panel right" id="tut-right" aria-labelledby="tut-right-title">
-          <div class="tut-panel-head">
-            <span class="tut-tag right">Tangan Kanan</span>
-            <h3 id="tut-right-title">Jenis Chord &amp; Kontrol</h3>
-          </div>
-          <p class="tut-panel-desc">Angkat jari sesuai pola oranye untuk mengubah karakter chord, mute, atau oktaf.</p>
-          <div class="tut-subhead">Jenis chord</div>
-          <div class="tut-grid" id="tut-right-chords"></div>
-          <div class="tut-subhead">Kontrol suara</div>
-          <div class="tut-grid" id="tut-right-controls"></div>
-        </section>
+      <div class="guide-subhead">
+        <h3>Daftar gestur &amp; simulasi chord</h3>
       </div>
 
-      <div class="tut-tip">
-        <svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg>
-        <p><b>Tips tambahan:</b> Gerakkan tangan kanan naik–turun untuk mengatur kecerahan filter suara. Belum siap pakai kamera? Aktifkan <b>Mode keyboard</b> di menu pengaturan studio.</p>
+      <div class="guide-shell" aria-live="polite">
+        <div class="sim-bar">
+          <div class="sim-box left">
+            <div><small>Tangan kiri</small><strong id="tut-sim-root">G</strong></div>
+            <span id="tut-sim-left-desc">5 jari</span>
+          </div>
+          <div class="sim-op" aria-hidden="true">+</div>
+          <div class="sim-box right">
+            <div><small>Tangan kanan</small><strong id="tut-sim-qual">Maj7</strong></div>
+            <span id="tut-sim-right-desc">4 jari</span>
+          </div>
+          <div class="sim-op" aria-hidden="true">=</div>
+          <div class="sim-box res" id="tut-sim-result-box">
+            <div><small>Hasil chord</small><strong id="tut-sim-chord">Gmaj7</strong></div>
+            <span id="tut-sim-notes">G · B · D · F♯</span>
+          </div>
+        </div>
+
+        <div class="guide-cols">
+          <div class="g-col">
+            <div class="g-col-head">
+              <span class="g-tag left">Tangan kiri · Nada dasar</span>
+              <span>7 pola (C – B)</span>
+            </div>
+            <div class="g-mini-grid" id="tut-left-list"></div>
+          </div>
+
+          <div class="g-col">
+            <div class="g-col-head">
+              <span class="g-tag right">Tangan kanan · Chord &amp; kontrol</span>
+              <span>8 chord + Diam + Oktaf</span>
+            </div>
+            <div class="g-mini-grid" id="tut-right-grid"></div>
+          </div>
+        </div>
       </div>
 
       <div class="tut-actions">
@@ -176,52 +584,56 @@
     <header class="app-header">
       <div class="brand">
         <button id="btn-menu" class="menu-btn" type="button" aria-label="Pengaturan" aria-expanded="false" aria-controls="menu-panel"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg></button>
-        <button type="button" class="brand-link" data-go="menu" aria-label="Ke menu utama"><span class="mascot" data-live="1" data-mood="standby" style="--m:40px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span><h1>VocalSign</h1></button>
-        <span class="tagline">Gesture-Controlled Music Studio</span>
+        <button type="button" class="brand-link" data-go="menu" aria-label="Ke menu utama"><span class="mascot" data-live="1" data-mood="standby" style="--m:38px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span><h1>VocalSign</h1></button>
       </div>
       <div class="header-controls">
         <span class="status-badge" id="user-chip" hidden></span>
         <button class="tool-btn" type="button" data-go="tutorial">Panduan</button>
         <button id="btn-signin-header" class="tool-btn" type="button" data-go="auth">Masuk</button>
         <button id="btn-signout" class="tool-btn" type="button" hidden>Keluar</button>
-        <div class="status-badge" id="camera-status"><svg class="ic st yellow" aria-hidden="true"><use href="#i-cam"/></svg><span>Kamera: siap</span></div>
-        <div class="status-badge" id="audio-status"><svg class="ic st red" aria-hidden="true"><use href="#i-mute"/></svg><span>Audio: standby</span></div>
+        <div class="status-badge" id="camera-status"><svg class="ic st yellow" aria-hidden="true"><use href="#i-cam"/></svg><span>Kamera</span></div>
+        <div class="status-badge" id="audio-status"><svg class="ic st red" aria-hidden="true"><use href="#i-mute"/></svg><span>Audio</span></div>
         <button id="btn-toggle-engine" class="primary-btn"><span class="btn-icon"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span><span class="btn-text">Mulai</span></button>
       </div>
     </header>
 
-    <div class="menu-panel hidden" id="menu-panel">
-      <h3 class="panel-title">Tampilan &amp; aksesibilitas</h3>
-      <button id="btn-mode" class="key" type="button">Mode gelap</button>
-      <label class="opt"><input type="checkbox" id="chk-swap"><span><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg> Tukar tangan (mode kidal)</span></label>
-      <label class="opt"><input type="checkbox" id="chk-kbd"><span><svg class="ic" aria-hidden="true"><use href="#i-kbd"/></svg> Mode keyboard<small>1–7 nada dasar · Q W E R jenis chord · Shift = ♯ · 0 atau Spasi = berhenti · tuts piano bisa diklik</small></span></label>
-      <label class="opt"><input type="checkbox" id="chk-motion"><span>Kurangi animasi</span></label>
-      <label class="opt"><input type="checkbox" id="chk-telemetry"><span>Telemetri developer<small>Shift + D</small></span></label>
-      <div class="voice-lab" id="panel-presets"><h3 class="panel-title">Suara</h3>
-      <p class="panel-subtitle">Pilih karakter suara.</p>
-      <div class="preset-selector">
-        <button class="preset-btn active" data-preset="default_synth"><div class="p-info"><span class="p-name">Default Synth</span><span class="p-desc">Synth klasik, bersih dan langsung</span></div></button>
-        <button class="preset-btn" data-preset="ambient_pad"><div class="p-info"><span class="p-name">Ambient Silk Pad</span><span class="p-desc">Sustain halus, seperti string hangat</span></div></button>
-        <button class="preset-btn" data-preset="electric_piano"><div class="p-info"><span class="p-name">Neo-Soul Rhodes</span><span class="p-desc">Piano elektrik hangat dengan denting lembut</span></div></button>
-        <button class="preset-btn" data-preset="cyber_brass"><div class="p-info"><span class="p-name">Cyberpunk Brass</span><span class="p-desc">Synth analog 80-an dengan filter tajam</span></div></button>
-        <button class="preset-btn" data-preset="celestial_bells"><div class="p-info"><span class="p-name">Celestial Pluck</span><span class="p-desc">Lonceng lembut dengan gema panjang</span></div></button>
-        <button class="preset-btn" data-preset="piano"><div class="p-info"><span class="p-name">Piano</span><span class="p-desc">Nada singkat yang meredam, seperti piano</span></div></button>
-        <button class="preset-btn" data-preset="bass"><div class="p-info"><span class="p-name">Bass</span><span class="p-desc">Hanya nada dasar, satu oktaf lebih rendah</span></div></button>
-        <button class="preset-btn" data-preset="guitar"><div class="p-info"><span class="p-name">Gitar</span><span class="p-desc">Chord dipetik dari bawah ke atas</span></div></button>
-        <button class="preset-btn" disabled data-preset="my_voice"><div class="p-info"><span class="p-name">Suara Saya</span><span class="p-desc">Rekam suaramu dulu di bawah</span></div></button>
+    <div class="menu-panel ucd-drawer hidden" id="menu-panel" role="dialog" aria-label="Pengaturan & suara">
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" class="drawer-tab is-active" role="tab" aria-selected="true" data-menu-tab="presets">Suara</button>
+        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-menu-tab="voice">Vokal</button>
+        <button type="button" class="drawer-tab" role="tab" aria-selected="false" data-menu-tab="settings">Pengaturan</button>
       </div>
-      <div class="cloud-box">
-        <div class="cloud-row">
-          <input id="preset-save-name" class="cloud-input" type="text" maxlength="80" placeholder="Nama preset baru...">
-          <button id="btn-save-preset" class="tool-btn" type="button">Simpan</button>
+
+      <!-- TAB 1: SUARA (CLEAN MATTE 2-COLUMN GRID) -->
+      <div class="drawer-pane" id="panel-presets" data-menu-pane="presets">
+        <div class="preset-selector ucd-preset-grid">
+          <button class="preset-btn active" data-preset="default_synth"><span class="p-dot"></span><span class="p-name">Classic Synth</span></button>
+          <button class="preset-btn" data-preset="ambient_pad"><span class="p-dot"></span><span class="p-name">Silk Pad</span></button>
+          <button class="preset-btn" data-preset="electric_piano"><span class="p-dot"></span><span class="p-name">Rhodes</span></button>
+          <button class="preset-btn" data-preset="cyber_brass"><span class="p-dot"></span><span class="p-name">Analog Brass</span></button>
+          <button class="preset-btn" data-preset="celestial_bells"><span class="p-dot"></span><span class="p-name">Pluck Bells</span></button>
+          <button class="preset-btn" data-preset="piano"><span class="p-dot"></span><span class="p-name">Piano</span></button>
+          <button class="preset-btn" data-preset="bass"><span class="p-dot"></span><span class="p-name">Bass</span></button>
+          <button class="preset-btn" data-preset="guitar"><span class="p-dot"></span><span class="p-name">Gitar</span></button>
+          <button class="preset-btn span-2" disabled data-preset="my_voice"><span class="p-dot"></span><span class="p-name">Suara Saya</span><span class="p-tag">Tab Vokal</span></button>
         </div>
-        <p id="preset-cloud-status" class="voice-status" role="status"></p>
-        <div id="cloud-presets-list" class="cloud-list"></div>
-      </div></div>
-      <div class="voice-lab" id="panel-voice">
-        <h3 class="panel-title">Suara saya</h3>
-        <p class="panel-subtitle">Rekam satu nada, lalu mainkan sebagai instrumen.</p>
-        <div class="voice-actions"><button id="btn-record" class="key amber" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Rekam suara</button><button id="btn-preview" class="key" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Putar</button></div>
+        <div class="cloud-box">
+          <div class="cloud-row">
+            <input id="preset-save-name" class="cloud-input" type="text" maxlength="80" placeholder="Simpan preset...">
+            <button id="btn-save-preset" class="tool-btn" type="button">Simpan</button>
+          </div>
+          <p id="preset-cloud-status" class="voice-status" role="status"></p>
+          <div id="cloud-presets-list" class="cloud-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: VOKAL (CUSTOM VOICE RECORDER) -->
+      <div class="drawer-pane hidden" id="panel-voice" data-menu-pane="voice">
+        <p class="ucd-pane-hint">Rekam satu nada suaramu untuk dimainkan sebagai chord.</p>
+        <div class="voice-actions">
+          <button id="btn-record" class="key amber" type="button"><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Rekam</button>
+          <button id="btn-preview" class="key" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Putar</button>
+        </div>
         <p id="voice-status" class="voice-status" role="status"></p>
         <div class="cloud-box">
           <div class="cloud-row">
@@ -231,6 +643,30 @@
           <p id="sample-cloud-status" class="voice-status" role="status"></p>
           <div id="cloud-samples-list" class="cloud-list"></div>
         </div>
+      </div>
+
+      <!-- TAB 3: PENGATURAN (CLEAN TOGGLE SWITCHES) -->
+      <div class="drawer-pane hidden" id="panel-settings" data-menu-pane="settings">
+        <div class="ucd-set-row">
+          <span class="ucd-set-label">Tema tampilan</span>
+          <button id="btn-mode" class="tool-btn" type="button">Mode gelap</button>
+        </div>
+        <label class="ucd-toggle-row">
+          <span class="ucd-set-label">Mode kidal<small>Tukar tangan kiri &amp; kanan</small></span>
+          <input type="checkbox" id="chk-swap" class="ucd-switch">
+        </label>
+        <label class="ucd-toggle-row">
+          <span class="ucd-set-label">Mode keyboard<small>1–7 nada · Q W E R chord · Spasi diam</small></span>
+          <input type="checkbox" id="chk-kbd" class="ucd-switch">
+        </label>
+        <label class="ucd-toggle-row">
+          <span class="ucd-set-label">Kurangi animasi</span>
+          <input type="checkbox" id="chk-motion" class="ucd-switch">
+        </label>
+        <label class="ucd-toggle-row">
+          <span class="ucd-set-label">Telemetri<small>Pintasan Shift + D</small></span>
+          <input type="checkbox" id="chk-telemetry" class="ucd-switch">
+        </label>
       </div>
     </div>
 
@@ -242,50 +678,69 @@
       <div class="telemetry" id="telemetry" hidden></div>
 
       <div class="hud-top">
-        <div class="hand-card left-hand-card overlay" id="card-left-hand">
-          <div class="hand-card-header"><span class="hand-badge left-badge">Tangan kiri · nada dasar</span><span class="hand-status" id="left-hand-status">Mencari tangan...</span></div>
-          <div class="hand-chord-display"><span class="big-note" id="left-note-display">-</span>
-            <div class="hand-detail"><span class="gesture-title" id="left-gesture-name">Kepalan</span><span class="gesture-fingers" id="left-fingers-detail">0 jari</span></div></div>
-          <div class="finger-indicators" id="left-fingers-bar"><span class="f-pill" data-finger="thumb">Jempol</span><span class="f-pill" data-finger="index">Telunjuk</span><span class="f-pill" data-finger="middle">Tengah</span><span class="f-pill" data-finger="ring">Manis</span><span class="f-pill" data-finger="pinky">Kelingking</span></div>
+        <div class="hand-card left-hand-card compact-chip overlay" id="card-left-hand">
+          <span class="big-note" id="left-note-display">–</span>
+          <div class="chip-meta">
+            <div class="chip-label"><span class="shape-dot" aria-hidden="true"></span><span>KIRI</span></div>
+            <div class="finger-indicators compact-bars" id="left-fingers-bar" aria-label="Jari tangan kiri"><span class="f-pill" data-finger="thumb"></span><span class="f-pill" data-finger="index"></span><span class="f-pill" data-finger="middle"></span><span class="f-pill" data-finger="ring"></span><span class="f-pill" data-finger="pinky"></span></div>
+          </div>
+          <span id="left-hand-status" hidden></span><span id="left-gesture-name" hidden></span><span id="left-fingers-detail" hidden></span>
         </div>
+
         <div class="active-chord-center oled"><span class="mascot" data-live="1" data-mood="standby" style="--m:56px"><img class="m-standby" src="/assets/mascot-standby.png" alt=""><img class="m-grooving" src="/assets/mascot-grooving.png" alt=""><img class="m-diam" src="/assets/mascot-diam.png" alt=""></span>
           <div class="chord-title-pill oled-status" id="oled-status" data-mood="standby">● STANDBY</div>
           <div class="chord-name-huge" id="current-chord-name">–</div>
-          <div class="chord-notes-row" id="current-chord-notes"><span class="note-chip empty">Tunjukkan tangan kiri ke kamera</span></div>
+          <div class="chord-notes-row" id="current-chord-notes"><span class="note-chip empty">Tunjukkan tangan ke kamera</span></div>
           <canvas id="oled-wave" width="280" height="30" aria-hidden="true"></canvas>
           <div class="sound-wave-indicator" id="sound-indicator"></div>
         </div>
-        <div class="hand-card right-hand-card overlay" id="card-right-hand">
-          <div class="hand-card-header"><span class="hand-badge right-badge">Tangan kanan · jenis</span><span class="hand-status" id="right-hand-status">Mencari tangan...</span></div>
-          <div class="hand-chord-display"><span class="big-type" id="right-type-display">Major</span>
-            <div class="hand-detail"><span class="gesture-title" id="right-gesture-name">Telunjuk</span><span class="gesture-fingers" id="right-fingers-detail">Bawaan: Major</span></div></div>
-          <div class="finger-indicators" id="right-fingers-bar"><span class="f-pill" data-finger="thumb">Jempol</span><span class="f-pill" data-finger="index">Telunjuk</span><span class="f-pill" data-finger="middle">Tengah</span><span class="f-pill" data-finger="ring">Manis</span><span class="f-pill" data-finger="pinky">Kelingking</span></div>
+
+        <div class="hand-card right-hand-card compact-chip overlay" id="card-right-hand">
+          <div class="chip-meta">
+            <div class="chip-label"><span>KANAN</span><span class="shape-sq" aria-hidden="true"></span></div>
+            <div class="finger-indicators compact-bars" id="right-fingers-bar" aria-label="Jari tangan kanan"><span class="f-pill" data-finger="thumb"></span><span class="f-pill" data-finger="index"></span><span class="f-pill" data-finger="middle"></span><span class="f-pill" data-finger="ring"></span><span class="f-pill" data-finger="pinky"></span></div>
+          </div>
+          <span class="big-type" id="right-type-display">Major</span>
+          <span id="right-hand-status" hidden></span><span id="right-gesture-name" hidden></span><span id="right-fingers-detail" hidden></span>
         </div>
       </div>
 
-      <section class="guide guide-left overlay" id="tab-left-content" aria-label="Panduan tangan kiri">
-        <h3 class="panel-title">Tangan kiri · nada dasar</h3>
-        <ul class="gesture-list">
-          <li class="gesture-item" data-gesture="REST"><span class="g-finger">Kepalan</span><span class="g-target">Berhenti</span></li>
-          <li class="gesture-item" data-gesture="C"><span class="g-finger">Telunjuk</span><span class="g-target">C</span></li>
-          <li class="gesture-item" data-gesture="D"><span class="g-finger">Telunjuk + tengah</span><span class="g-target">D</span></li>
-          <li class="gesture-item" data-gesture="E"><span class="g-finger">Telunjuk + tengah + manis</span><span class="g-target">E</span></li>
-          <li class="gesture-item" data-gesture="F"><span class="g-finger">Empat jari, tanpa jempol</span><span class="g-target">F</span></li>
-          <li class="gesture-item" data-gesture="G"><span class="g-finger">Lima jari</span><span class="g-target">G</span></li>
-          <li class="gesture-item" data-gesture="A"><span class="g-finger">Jempol saja</span><span class="g-target">A</span></li>
-          <li class="gesture-item" data-gesture="B"><span class="g-finger">Jempol + telunjuk</span><span class="g-target">B</span></li>
+      <!-- Optional collapsible quick gesture reference (hidden by default for clean stage) -->
+      <button type="button" class="quick-guide-btn" id="btn-quick-guide" aria-expanded="false" aria-controls="quick-guide-drawer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>
+        Daftar gestur
+      </button>
+      <div class="quick-guide-drawer hci-guide hidden" id="quick-guide-drawer" role="dialog" aria-label="Panduan cepat gestur">
+        <div class="hci-guide-head">
+          <div class="hci-tabs" role="tablist">
+            <button type="button" class="hci-tab is-active" role="tab" aria-selected="true" data-qg-tab="left">Kiri</button>
+            <button type="button" class="hci-tab" role="tab" aria-selected="false" data-qg-tab="right">Kanan</button>
+          </div>
+          <button type="button" class="hci-close" id="btn-close-guide" aria-label="Tutup daftar gestur">×</button>
+        </div>
+
+        <ul class="hci-list" id="tab-left-content" data-qg-pane="left" aria-label="Gestur tangan kiri">
+          <li class="gesture-item hci-row" data-gesture="C"><strong class="hci-key c-left">C</strong><span class="fbars"><i class="fb"></i><i class="fb l"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">Telunjuk</span></li>
+          <li class="gesture-item hci-row" data-gesture="D"><strong class="hci-key c-left">D</strong><span class="fbars"><i class="fb"></i><i class="fb l"></i><i class="fb l"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">2 jari</span></li>
+          <li class="gesture-item hci-row" data-gesture="E"><strong class="hci-key c-left">E</strong><span class="fbars"><i class="fb"></i><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i><i class="fb"></i></span><span class="hci-cue">3 jari</span></li>
+          <li class="gesture-item hci-row" data-gesture="F"><strong class="hci-key c-left">F</strong><span class="fbars"><i class="fb"></i><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i></span><span class="hci-cue">4 jari</span></li>
+          <li class="gesture-item hci-row" data-gesture="G"><strong class="hci-key c-left">G</strong><span class="fbars"><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i><i class="fb l"></i></span><span class="hci-cue">5 jari</span></li>
+          <li class="gesture-item hci-row" data-gesture="A"><strong class="hci-key c-left">A</strong><span class="fbars"><i class="fb l"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">Jempol</span></li>
+          <li class="gesture-item hci-row" data-gesture="B"><strong class="hci-key c-left">B</strong><span class="fbars"><i class="fb l"></i><i class="fb l"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">J + T</span></li>
         </ul>
-      </section>
-      <section class="guide guide-right overlay" id="tab-right-content" aria-label="Panduan tangan kanan">
-        <h3 class="panel-title">Tangan kanan · jenis chord</h3>
-        <ul class="gesture-list">
-          <li class="gesture-item" data-gesture="Major"><span class="g-finger">Telunjuk</span><span class="g-target">Major</span></li>
-          <li class="gesture-item" data-gesture="Sharp"><span class="g-finger">Telunjuk + tengah</span><span class="g-target">♯ naikkan nada</span></li>
-          <li class="gesture-item" data-gesture="Minor"><span class="g-finger">Telunjuk + tengah + manis</span><span class="g-target">Minor</span></li>
-          <li class="gesture-item" data-gesture="Maj7"><span class="g-finger">Empat jari, tanpa jempol</span><span class="g-target">Maj7</span></li>
-          <li class="gesture-item" data-gesture="Min7"><span class="g-finger">Lima jari</span><span class="g-target">Min7</span></li>
+
+        <ul class="hci-list hidden" id="tab-right-content" data-qg-pane="right" aria-label="Gestur tangan kanan">
+          <li class="gesture-item hci-row is-right" data-gesture="Major"><strong class="hci-key c-right">Major</strong><span class="fbars"><i class="fb"></i><i class="fb r"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">1 jari</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Minor"><strong class="hci-key c-right">Minor</strong><span class="fbars"><i class="fb"></i><i class="fb r"></i><i class="fb r"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">2 jari</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Dom7"><strong class="hci-key c-right">Dom7</strong><span class="fbars"><i class="fb"></i><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i><i class="fb"></i></span><span class="hci-cue">3 jari</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Maj7"><strong class="hci-key c-right">Maj7</strong><span class="fbars"><i class="fb"></i><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i></span><span class="hci-cue">4 jari</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Min7"><strong class="hci-key c-right">Min7</strong><span class="fbars"><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i><i class="fb r"></i></span><span class="hci-cue">5 jari</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Sharp"><strong class="hci-key c-right">♯ Maj/Min</strong><span class="fbars"><i class="fb r"></i><i class="fb r"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">J + 1/2</span></li>
+          <li class="gesture-item hci-row is-right" data-gesture="Sus4"><strong class="hci-key c-right">Sus4</strong><span class="fbars"><i class="fb r"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i><i class="fb r"></i></span><span class="hci-cue">Shaka</span></li>
+          <li class="gesture-item hci-row is-mute" data-gesture="REST"><strong class="hci-key" style="color:var(--off)">Diam</strong><span class="fbars"><i class="fb"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">Kepal</span></li>
+          <li class="gesture-item hci-row is-oct" data-gesture="Oct"><strong class="hci-key c-ok">Oct ±1</strong><span class="fbars"><i class="fb ok"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i><i class="fb"></i></span><span class="hci-cue">Jempol ↑↓</span></li>
         </ul>
-      </section>
+      </div>
 
       <div class="knob-dock overlay" id="knob-dock">
         <div class="sliders-grid">
