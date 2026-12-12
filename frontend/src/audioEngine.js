@@ -20,6 +20,12 @@ export class AudioEngine {
     this.keyboardMode = false;
     this.voiceBuffer = null;
     this.voiceRoot = 'C4';
+    this.currentSynthConfig = {
+      oscillator: { type: 'sawtooth' },
+      envelope: { attack: 0.02, decay: 0.25, sustain: 0.6, release: 0.6 },
+      filter_cutoff: 3500,
+      reverb_wet: 0.2
+    };
   }
 
   async init() {
@@ -135,47 +141,76 @@ export class AudioEngine {
       this.reverb.wet.rampTo(FX[presetKey][1], 0.5);
     }
 
-    const applyConfig = (synth) => {
-      if (presetKey === 'ambient_pad') {
-        synth.set({
-          oscillator: { type: 'fatsawtooth', count: 3, spread: 25 },
-          envelope: { attack: 0.15, decay: 0.4, sustain: 0.88, release: 2.2 }
-        });
-        this.filter.frequency.rampTo(2800, 0.5);
-        this.reverb.wet.rampTo(0.42, 0.5);
-      } else if (presetKey === 'electric_piano') {
-        synth.set({
-          oscillator: { type: 'fattriangle', count: 2, spread: 15 },
-          envelope: { attack: 0.04, decay: 1.2, sustain: 0.5, release: 1.4 }
-        });
-        this.filter.frequency.rampTo(4500, 0.5);
-        this.reverb.wet.rampTo(0.25, 0.5);
-      } else if (presetKey === 'cyber_brass') {
-        synth.set({
-          oscillator: { type: 'fmsawtooth', modulationType: 'sine', modulationIndex: 1.5 },
-          envelope: { attack: 0.08, decay: 0.6, sustain: 0.75, release: 1.2 }
-        });
-        this.filter.frequency.rampTo(3800, 0.5);
-        this.reverb.wet.rampTo(0.3, 0.5);
-      } else if (presetKey === 'celestial_bells') {
-        synth.set({
-          oscillator: { type: 'sine' },
-          envelope: { attack: 0.02, decay: 2.0, sustain: 0.4, release: 2.5 }
-        });
-        this.filter.frequency.rampTo(6000, 0.5);
-        this.reverb.wet.rampTo(0.55, 0.5);
-      } else if (presetKey === 'default_synth') {
-        synth.set({
-          oscillator: { type: 'sawtooth' },
-          envelope: { attack: 0.02, decay: 0.25, sustain: 0.6, release: 0.6 }
-        });
-        this.filter.frequency.rampTo(3500, 0.5);
-        this.reverb.wet.rampTo(0.2, 0.5);
+    const SYNTH_CONFIGS = {
+      ambient_pad: {
+        oscillator: { type: 'fatsawtooth', count: 3, spread: 25 },
+        envelope: { attack: 0.15, decay: 0.4, sustain: 0.88, release: 2.2 },
+        filter_cutoff: 2800,
+        reverb_wet: 0.42
+      },
+      electric_piano: {
+        oscillator: { type: 'fattriangle', count: 2, spread: 15 },
+        envelope: { attack: 0.04, decay: 1.2, sustain: 0.5, release: 1.4 },
+        filter_cutoff: 4500,
+        reverb_wet: 0.25
+      },
+      cyber_brass: {
+        oscillator: { type: 'fmsawtooth', modulationType: 'sine', modulationIndex: 1.5 },
+        envelope: { attack: 0.08, decay: 0.6, sustain: 0.75, release: 1.2 },
+        filter_cutoff: 3800,
+        reverb_wet: 0.3
+      },
+      celestial_bells: {
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.02, decay: 2.0, sustain: 0.4, release: 2.5 },
+        filter_cutoff: 6000,
+        reverb_wet: 0.55
+      },
+      default_synth: {
+        oscillator: { type: 'sawtooth' },
+        envelope: { attack: 0.02, decay: 0.25, sustain: 0.6, release: 0.6 },
+        filter_cutoff: 3500,
+        reverb_wet: 0.2
       }
     };
 
-    applyConfig(this.synthA);
-    applyConfig(this.synthB);
+    const cfg = SYNTH_CONFIGS[presetKey];
+    if (cfg) {
+      this.currentSynthConfig = cfg;
+      this.synthA.set({ oscillator: cfg.oscillator, envelope: cfg.envelope });
+      this.synthB.set({ oscillator: cfg.oscillator, envelope: cfg.envelope });
+      this.filter.frequency.rampTo(cfg.filter_cutoff, 0.5);
+      this.reverb.wet.rampTo(cfg.reverb_wet, 0.5);
+    }
+  }
+
+  applyCustomPreset(preset) {
+    if (!preset || !preset.oscillator || !preset.envelope) return;
+    this.currentPreset = `custom:${preset.id || preset.name}`;
+    this.currentSynthConfig = {
+      oscillator: preset.oscillator,
+      envelope: preset.envelope,
+      filter_cutoff: Number(preset.filter_cutoff ?? 2800),
+      reverb_wet: Number(preset.reverb_wet ?? 0.35)
+    };
+    if (!this.synthA || !this.synthB) return;
+    if (this.kind !== 'synth') this.swapBank('default_synth');
+    this.synthA.set({ oscillator: preset.oscillator, envelope: preset.envelope });
+    this.synthB.set({ oscillator: preset.oscillator, envelope: preset.envelope });
+    if (this.filter) this.filter.frequency.rampTo(this.currentSynthConfig.filter_cutoff, 0.4);
+    if (this.reverb) this.reverb.wet.rampTo(this.currentSynthConfig.reverb_wet, 0.4);
+  }
+
+  getSynthSnapshot(cutoffHz, reverbWet) {
+    const base = this.currentSynthConfig;
+    const clampedCutoff = Math.round(Math.max(100, Math.min(15000, Number(cutoffHz ?? base.filter_cutoff))));
+    const clampedReverb = Math.max(0, Math.min(1, Number(reverbWet ?? base.reverb_wet)));
+    return {
+      oscillator: base.oscillator,
+      envelope: base.envelope,
+      filter_cutoff: clampedCutoff,
+      reverb_wet: Number(clampedReverb.toFixed(2))
+    };
   }
 
   /**

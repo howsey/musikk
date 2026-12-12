@@ -1,104 +1,320 @@
-// Sign in / sign up gate. Accounts live in this browser's localStorage only (no server).
-import { go } from './screens.js';
+// Supabase-backed Auth UI connected to Express backend (/api/auth/*)
+// Validation rules mirror backend/src/routes/auth.js 1:1.
+import { go, getPreviousScreen, showToast } from './screens.js';
+import {
+  apiFetch,
+  getAuthSession,
+  setAuthSession,
+  clearAuthSession,
+  getVisitorId,
+  getTrackingSessionId,
+  setTrackingSessionId,
+  syncTrackingFromResponse,
+  initTracking,
+  startTrackingSession
+} from './api.js';
+
 const $ = (id) => document.getElementById(id);
-const USERS = 'aether-users', SESSION = 'aether-session';
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE = /^08\d{8,11}$/; // Indonesian mobile: 08 + 8-11 digits, e.g. 082223516687
 
-const root = document.documentElement, app = $('app'), auth = $('auth');
-const enc = new TextEncoder();
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// Exact validation parity with backend/src/routes/auth.js
+const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+const PHONE_ID_REGEX = /^0[0-9]{9,14}$/;
+const PASSWORD_UPPER_REGEX = /[A-Z]/;
+const PASSWORD_LOWER_REGEX = /[a-z]/;
+const PASSWORD_DIGIT_REGEX = /[0-9]/;
 
-async function hashPassword(password, salt) {
-  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, key, 256));
+function validateFullName(name) {
+  if (!name) return 'Nama lengkap wajib diisi.';
+  if (name.length > 100) return 'Nama lengkap maksimal 100 karakter.';
+  return '';
 }
-const loadUsers = () => { try { return JSON.parse(localStorage.getItem(USERS)) || {}; } catch (e) { return {}; } };
 
-function showUser(email, user) {
-  $('user-chip').textContent = `Halo, ${user.name.split(' ')[0]}`;
+function validateEmail(email) {
+  if (!email) return 'Email wajib diisi.';
+  if (!GMAIL_REGEX.test(email)) {
+    return 'Email wajib menggunakan domain @gmail.com (contoh: nama@gmail.com).';
+  }
+  return '';
+}
+
+function validatePhone(rawPhone) {
+  const phone = rawPhone.replace(/[\s-]/g, '');
+  if (!phone) return 'Nomor HP wajib diisi.';
+  if (phone.startsWith('+62') || phone.startsWith('62')) {
+    return 'Nomor HP harus diawali angka 0, bukan +62 atau 62 (contoh: 081234567890).';
+  }
+  if (/[^0-9]/.test(phone)) {
+    return 'Nomor HP hanya boleh berisi angka saja tanpa spasi atau simbol.';
+  }
+  if (!phone.startsWith('0')) {
+    return 'Nomor HP harus diawali dengan angka 0.';
+  }
+  if (!PHONE_ID_REGEX.test(phone)) {
+    return 'Nomor HP harus terdiri dari 10 sampai 15 digit angka dan diawali angka 0.';
+  }
+  return '';
+}
+
+function validatePassword(password) {
+  if (!password || password.length < 8) {
+    return 'Kata sandi minimal 8 karakter.';
+  }
+  if (
+    !PASSWORD_UPPER_REGEX.test(password) ||
+    !PASSWORD_LOWER_REGEX.test(password) ||
+    !PASSWORD_DIGIT_REGEX.test(password)
+  ) {
+    return 'Kata sandi wajib mengandung minimal 1 huruf besar, 1 huruf kecil, dan 1 angka.';
+  }
+  return '';
+}
+
+function displayNameOf(user) {
+  const full = (user?.full_name || '').trim();
+  if (full) return full.split(/\s+/)[0];
+  if (user?.email) return user.email.split('@')[0];
+  return 'Pengguna';
+}
+
+function showUser(user) {
+  const first = displayNameOf(user);
+  $('user-chip').textContent = `Halo, ${first}`;
   $('user-chip').hidden = false;
   $('btn-signout').hidden = false;
-  $('menu-greeting').textContent = `Halo, ${user.name.split(' ')[0]}!`;
+  const signInHeader = $('btn-signin-header');
+  if (signInHeader) signInHeader.hidden = true;
+  $('menu-greeting').textContent = `Halo, ${first}!`;
 }
+
+function showGuest() {
+  $('user-chip').hidden = true;
+  $('user-chip').textContent = '';
+  $('btn-signout').hidden = true;
+  const signInHeader = $('btn-signin-header');
+  if (signInHeader) signInHeader.hidden = false;
+  $('menu-greeting').textContent = 'Halo!';
+}
+
 function setErr(id, msg) {
-  document.querySelector(`[data-err="${id}"]`).textContent = msg || '';
-  $(id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+  const errEl = document.querySelector(`[data-err="${id}"]`);
+  if (errEl) errEl.textContent = msg || '';
+  const input = $(id);
+  if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
 }
-function enter(email, user) {
-  localStorage.setItem(SESSION, email);
-  document.querySelectorAll('.auth input').forEach(i => { i.value = ''; });
-  showUser(email, user);
-  go('menu');
+
+function clearFormMessages() {
+  $('si-error').textContent = '';
+  $('su-error').textContent = '';
+  const notice = $('su-notice');
+  if (notice) notice.textContent = '';
 }
+
+function enterAuthenticated(data, source = 'login') {
+  const cameFromApp = getPreviousScreen() === 'app';
+  setAuthSession({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_at: data.session.expires_at,
+    user: data.user
+  });
+  syncTrackingFromResponse(data.tracking);
+  document.querySelectorAll('.auth input').forEach((i) => {
+    i.value = '';
+    i.setAttribute('aria-invalid', 'false');
+  });
+  document.querySelectorAll('.field-err').forEach((e) => {
+    e.textContent = '';
+  });
+  clearFormMessages();
+  showUser(data.user);
+
+  const first = displayNameOf(data.user);
+  // Hybrid UX:
+  // - Login (returning user) OR Guest signing in/up from inside the studio -> straight to studio (#app)
+  // - Brand-new Sign Up from Landing/Tutorial -> warm welcome hub (#menu) with Tutorial shortcut
+  if (cameFromApp || source === 'login') {
+    go('app');
+    showToast(
+      source === 'signup'
+        ? `Akun siap, ${first}! Sekarang kamu bisa simpan preset & suara ke cloud.`
+        : `Selamat datang kembali, ${first}!`
+    );
+  } else {
+    go('menu');
+    showToast(`Akun berhasil dibuat. Selamat datang, ${first}!`);
+  }
+}
+
 function showForm(which) {
   $('form-signin').hidden = which !== 'signin';
   $('form-signup').hidden = which !== 'signup';
+  clearFormMessages();
   (which === 'signin' ? $('si-email') : $('su-name')).focus();
-}
-function guard(errorId) {
-  if (!window.crypto || !crypto.subtle) { $(errorId).textContent = 'Buka halaman ini lewat localhost atau HTTPS agar kata sandi bisa diamankan.'; return false; }
-  $(errorId).textContent = '';
-  return true;
 }
 
 $('form-signup').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!guard('su-error')) return;
-  const name = $('su-name').value.trim().replace(/\s+/g, ' ');
+  clearFormMessages();
+
+  const fullName = $('su-name').value.trim().replace(/\s+/g, ' ');
   const email = $('su-email').value.trim().toLowerCase();
-  const pass = $('su-pass').value;
-  const phone = $('su-phone').value.replace(/[\s-]/g, '');
+  const password = $('su-pass').value;
+  const rawPhone = $('su-phone').value.trim();
+  const normalizedPhone = rawPhone.replace(/[\s-]/g, '');
+
   const errs = {
-    'su-name': name ? '' : 'Nama lengkap wajib diisi.',
-    'su-email': EMAIL.test(email) ? '' : 'Format email tidak valid.',
-    'su-pass': pass.length >= 8 ? '' : 'Kata sandi minimal 8 karakter.',
-    'su-phone': PHONE.test(phone) ? '' : 'Nomor HP harus diawali 08 dan 10–13 digit, contoh 082223516687.'
+    'su-name': validateFullName(fullName),
+    'su-email': validateEmail(email),
+    'su-pass': validatePassword(password),
+    'su-phone': validatePhone(rawPhone)
   };
-  Object.entries(errs).forEach(([id, m]) => setErr(id, m));
+  Object.entries(errs).forEach(([id, msg]) => setErr(id, msg));
   if (Object.values(errs).some(Boolean)) return;
-  const btn = e.submitter; btn.disabled = true;
+
+  const btn = e.submitter;
+  if (btn) btn.disabled = true;
   try {
-    const users = loadUsers();
-    if (users[email]) { setErr('su-email', 'Email ini sudah terdaftar. Silakan masuk.'); return; }
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    users[email] = { name, phone, salt: b64(salt), hash: await hashPassword(pass, salt) };
-    localStorage.setItem(USERS, JSON.stringify(users));
-    enter(email, users[email]);
+    const payload = {
+      full_name: fullName,
+      email,
+      password,
+      phone: normalizedPhone,
+      visitor_id: getVisitorId()
+    };
+    const trackingSessionId = getTrackingSessionId();
+    if (trackingSessionId) payload.session_id = trackingSessionId;
+
+    const data = await apiFetch('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+
+    if (data?.session?.access_token) {
+      enterAuthenticated(data, 'signup');
+    } else {
+      const notice = $('su-notice');
+      if (notice) {
+        notice.textContent =
+          data?.message || 'Registrasi berhasil! Silakan cek email untuk verifikasi akun sebelum masuk.';
+      }
+      document.querySelectorAll('#form-signup input').forEach((i) => {
+        i.value = '';
+      });
+    }
   } catch (err) {
-    $('su-error').textContent = 'Akun tidak bisa disimpan. Pastikan penyimpanan browser aktif (bukan mode privat).';
-  } finally { btn.disabled = false; }
+    $('su-error').textContent = err.message || 'Gagal mendaftar. Coba lagi.';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 });
 
 $('form-signin').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!guard('si-error')) return;
+  clearFormMessages();
+
   const email = $('si-email').value.trim().toLowerCase();
-  const pass = $('si-pass').value;
-  setErr('si-email', EMAIL.test(email) ? '' : 'Format email tidak valid.');
-  setErr('si-pass', pass ? '' : 'Kata sandi wajib diisi.');
-  if (!EMAIL.test(email) || !pass) return;
-  const btn = e.submitter; btn.disabled = true;
+  const password = $('si-pass').value;
+
+  const emailErr = validateEmail(email);
+  const passErr = password ? '' : 'Kata sandi wajib diisi.';
+  setErr('si-email', emailErr);
+  setErr('si-pass', passErr);
+  if (emailErr || passErr) return;
+
+  const btn = e.submitter;
+  if (btn) btn.disabled = true;
   try {
-    const user = loadUsers()[email];
-    const ok = user && (await hashPassword(pass, unb64(user.salt))) === user.hash;
-    if (!ok) { $('si-error').textContent = 'Email atau kata sandi salah.'; return; }
-    enter(email, user);
-  } finally { btn.disabled = false; }
+    const payload = {
+      email,
+      password,
+      visitor_id: getVisitorId()
+    };
+    const trackingSessionId = getTrackingSessionId();
+    if (trackingSessionId) payload.session_id = trackingSessionId;
+
+    const data = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+
+    if (data?.session?.access_token) {
+      enterAuthenticated(data, 'login');
+    } else {
+      $('si-error').textContent = 'Gagal memulai sesi login. Coba lagi.';
+    }
+  } catch (err) {
+    $('si-error').textContent = err.message || 'Email atau kata sandi salah.';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 });
 
-document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => showForm(b.dataset.show)));
-document.querySelectorAll('.pw-toggle').forEach(b => b.addEventListener('click', () => {
-  const input = b.previousElementSibling, show = input.type === 'password';
-  input.type = show ? 'text' : 'password';
-  b.textContent = show ? 'Sembunyi' : 'Lihat';
-  b.setAttribute('aria-pressed', String(show));
-}));
-const signOut = () => { localStorage.removeItem(SESSION); location.reload(); };
+document.querySelectorAll('[data-show]').forEach((b) =>
+  b.addEventListener('click', () => showForm(b.dataset.show))
+);
+
+document.querySelectorAll('.pw-toggle').forEach((b) =>
+  b.addEventListener('click', () => {
+    const input = b.previousElementSibling;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    b.textContent = show ? 'Sembunyi' : 'Lihat';
+    b.setAttribute('aria-pressed', String(show));
+  })
+);
+
+async function signOut() {
+  try {
+    const body = { visitor_id: getVisitorId() };
+    const trackingSessionId = getTrackingSessionId();
+    if (trackingSessionId) body.session_id = trackingSessionId;
+
+    if (getAuthSession()?.access_token) {
+      await apiFetch('/api/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify(body)
+      });
+    }
+  } catch {
+    // Tetap logout lokal meski server tidak terjangkau
+  } finally {
+    clearAuthSession();
+    setTrackingSessionId(null);
+    showGuest();
+    go('landing');
+    showToast('Kamu sudah keluar dari akun.');
+    startTrackingSession();
+  }
+}
+
 $('btn-signout').addEventListener('click', signOut);
 $('menu-signout').addEventListener('click', signOut);
 
-const email = localStorage.getItem(SESSION), user = email && loadUsers()[email];
-if (user) { showUser(email, user); go('menu'); }
-else { localStorage.removeItem(SESSION); go('landing'); }
+// Bootstrap: verify existing token with /api/auth/me and start Guest/Registered tracking
+async function bootstrapAuth() {
+  const existing = getAuthSession();
+  if (existing?.access_token) {
+    if (existing.user) showUser(existing.user);
+    try {
+      const data = await apiFetch('/api/auth/me');
+      if (data?.user) {
+        setAuthSession({ ...existing, user: data.user });
+        showUser(data.user);
+      }
+      initTracking();
+      return;
+    } catch (err) {
+      if (err.status === 401) {
+        clearAuthSession();
+        showGuest();
+        go('landing');
+      }
+      // Jika hanya error jaringan, biarkan user tetap bisa lanjut
+    }
+  } else {
+    showGuest();
+  }
+  initTracking();
+}
+
+bootstrapAuth();

@@ -1,6 +1,7 @@
 import { initAccessibility } from './accessibility.js';
 import { initVoiceLab } from './voiceLab.js';
 import { isUserLeft, getSwap, setSwap } from './handedness.js';
+import { apiFetch, getCurrentUser } from './api.js';
 import './style.css';
 import {
   getFingerStates,
@@ -46,18 +47,37 @@ const stageMsg = document.getElementById('stage-msg');
 // Theme (follows the selected sound preset) and light/dark mode
 const root = document.documentElement;
 const btnMode = document.getElementById('btn-mode');
+const btnLandingMode = document.getElementById('btn-landing-mode');
+const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
 function applyTheme(key) {
   root.dataset.theme = key;
   window.dispatchEvent(new Event('themechange'));
 }
-function applyMode(mode) {
-  root.dataset.mode = mode;
-  try { localStorage.setItem('aether-mode', mode); } catch (e) { /* storage blocked */ }
-  btnMode.textContent = mode === 'dark' ? 'Mode terang' : 'Mode gelap';
+function applyMode(mode, persist = true) {
+  const next = mode === 'light' ? 'light' : 'dark';
+  root.dataset.mode = next;
+  if (metaColorScheme) metaColorScheme.content = next;
+  if (persist) {
+    try { localStorage.setItem('aether-mode', next); } catch (e) { /* storage blocked */ }
+  }
+  const label = next === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+  if (btnMode) btnMode.textContent = next === 'dark' ? 'Mode terang' : 'Mode gelap';
+  if (btnLandingMode) {
+    btnLandingMode.setAttribute('aria-label', label);
+    const sr = btnLandingMode.querySelector('.sr-only');
+    if (sr) sr.textContent = label;
+  }
   window.dispatchEvent(new Event('themechange'));
 }
-btnMode.addEventListener('click', () => applyMode(root.dataset.mode === 'dark' ? 'light' : 'dark'));
-applyMode(root.dataset.mode || 'light');
+const toggleMode = () => applyMode(root.dataset.mode === 'dark' ? 'light' : 'dark');
+if (btnMode) btnMode.addEventListener('click', toggleMode);
+if (btnLandingMode) btnLandingMode.addEventListener('click', toggleMode);
+window.addEventListener('storage', (e) => {
+  if (e.key === 'aether-mode' && (e.newValue === 'light' || e.newValue === 'dark')) {
+    applyMode(e.newValue, false);
+  }
+});
+applyMode(root.dataset.mode || 'dark', false);
 
 const chkSwap = document.getElementById('chk-swap');
 chkSwap.checked = getSwap();
@@ -113,6 +133,11 @@ function setMenu(open) {
 btnMenu.addEventListener('click', () => setMenu(menuPanel.classList.contains('hidden')));
 document.addEventListener('click', e => { if (!menuPanel.contains(e.target) && !btnMenu.contains(e.target)) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); btnMenu.focus(); } });
+window.addEventListener('vocalsign:open-panel', (e) => {
+  setMenu(true);
+  const target = document.getElementById(e.detail === 'voice' ? 'panel-voice' : 'panel-presets');
+  if (target) target.scrollIntoView({ behavior: root.dataset.reduced ? 'auto' : 'smooth', block: 'start' });
+});
 
 // Sidebar controls
 const presetButtons = document.querySelectorAll('.preset-btn');
@@ -545,12 +570,125 @@ btnToggleEngine.addEventListener('click', async () => {
 presetButtons.forEach(btn => {
   btn.addEventListener('click', () => {
     presetButtons.forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.cloud-pick.active').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const preset = btn.dataset.preset;
     audioEngine.setPreset(preset);
     applyTheme(preset);
   });
 });
+
+// Cloud Presets (/api/presets)
+const presetSaveName = document.getElementById('preset-save-name');
+const btnSavePreset = document.getElementById('btn-save-preset');
+const presetCloudStatus = document.getElementById('preset-cloud-status');
+const cloudPresetsList = document.getElementById('cloud-presets-list');
+
+function escapeHtmlText(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function refreshCloudPresets() {
+  if (!cloudPresetsList) return;
+  try {
+    const data = await apiFetch('/api/presets');
+    const presets = Array.isArray(data?.presets) ? data.presets : [];
+    const currentUser = getCurrentUser();
+    cloudPresetsList.innerHTML = '';
+
+    presets.slice(0, 15).forEach((preset) => {
+      const row = document.createElement('div');
+      row.className = 'cloud-item';
+
+      const pick = document.createElement('button');
+      pick.type = 'button';
+      pick.className = 'cloud-pick';
+      const oscType = preset.oscillator?.type || 'synth';
+      pick.innerHTML = `<b>${escapeHtmlText(preset.name)}</b><span>${escapeHtmlText(oscType)}</span>`;
+      pick.addEventListener('click', () => {
+        presetButtons.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#cloud-presets-list .cloud-pick.active').forEach(b => b.classList.remove('active'));
+        pick.classList.add('active');
+        audioEngine.applyCustomPreset(preset);
+        if (preset.filter_cutoff) cutoffValElem.textContent = `${Math.round(preset.filter_cutoff)} Hz`;
+        if (preset.reverb_wet !== undefined) {
+          reverbValElem.textContent = `${Math.round(Number(preset.reverb_wet) * 100)}%`;
+        }
+        if (presetCloudStatus) presetCloudStatus.textContent = `Aktif: "${preset.name}"`;
+      });
+      row.appendChild(pick);
+
+      if (currentUser && preset.user_id === currentUser.id && !preset.is_default) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'cloud-del';
+        del.textContent = 'Hapus';
+        del.addEventListener('click', async () => {
+          del.disabled = true;
+          try {
+            await apiFetch(`/api/presets/${preset.id}`, { method: 'DELETE' });
+            if (presetCloudStatus) presetCloudStatus.textContent = `"${preset.name}" dihapus.`;
+            refreshCloudPresets();
+          } catch (err) {
+            if (presetCloudStatus) presetCloudStatus.textContent = err.message || 'Gagal menghapus preset.';
+            del.disabled = false;
+          }
+        });
+        row.appendChild(del);
+      }
+
+      cloudPresetsList.appendChild(row);
+    });
+  } catch {
+    // Non-blocking saat backend offline
+  }
+}
+
+if (btnSavePreset && presetSaveName) {
+  btnSavePreset.addEventListener('click', async () => {
+    if (!getCurrentUser()) {
+      if (presetCloudStatus) presetCloudStatus.textContent = 'Masuk terlebih dahulu untuk menyimpan preset ke cloud.';
+      return;
+    }
+    const name = presetSaveName.value.trim();
+    if (!name || name.length > 80) {
+      if (presetCloudStatus) presetCloudStatus.textContent = 'Nama preset wajib diisi (1–80 karakter).';
+      presetSaveName.focus();
+      return;
+    }
+
+    const cutoffHz = Math.round(400 + parseFloat(sliderCutoff.value) * 8000);
+    const reverbWet = parseFloat(sliderReverb.value);
+    const snapshot = audioEngine.getSynthSnapshot(cutoffHz, reverbWet);
+
+    btnSavePreset.disabled = true;
+    if (presetCloudStatus) presetCloudStatus.textContent = 'Menyimpan preset…';
+    try {
+      await apiFetch('/api/presets', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          is_public: true,
+          ...snapshot
+        })
+      });
+      presetSaveName.value = '';
+      if (presetCloudStatus) presetCloudStatus.textContent = `Preset "${name}" berhasil disimpan!`;
+      refreshCloudPresets();
+    } catch (err) {
+      if (presetCloudStatus) presetCloudStatus.textContent = err.message || 'Gagal menyimpan preset.';
+    } finally {
+      btnSavePreset.disabled = false;
+    }
+  });
+}
+
+window.addEventListener('vocalsign:auth-changed', refreshCloudPresets);
+refreshCloudPresets();
 
 // Slider events
 sliderCutoff.addEventListener('input', (e) => {
