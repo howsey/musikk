@@ -29,6 +29,20 @@ export const trackingRateLimiter = rateLimit({
 });
 
 /**
+ * Rate limiter untuk upload file audio (mencegah spam storage)
+ * Maksimal 20 upload per 15 menit.
+ */
+export const uploadRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    error: 'Terlalu banyak upload file audio. Silakan coba lagi dalam 15 menit.'
+  }
+});
+
+/**
  * Rate limiter umum untuk seluruh endpoint /api
  * Maksimal 300 request per 15 menit.
  */

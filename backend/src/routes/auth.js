@@ -125,6 +125,12 @@ router.post('/signup', authRateLimiter, async (req, res) => {
       });
     }
 
+    if (fullName.length > 100) {
+      return res.status(400).json({
+        error: 'Nama lengkap maksimal 100 karakter.'
+      });
+    }
+
     const emailError = validateEmail(email);
     if (emailError) {
       return res.status(400).json({ error: emailError });

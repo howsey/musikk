@@ -79,6 +79,19 @@ PORT=3000
 - `PUT /api/presets/:id` — Update your own preset (**requires login**).
 - `DELETE /api/presets/:id` — Delete your own preset (**requires login**).
 
+### Custom Audio Samples (`/api/samples`)
+Menyimpan file audio custom (`.mp3` / `.wav`, maks **5 MB**) di Supabase Storage untuk dimainkan oleh `Tone.Sampler` di frontend.
+- `GET /api/samples` — List semua sample publik (+ sample pribadi jika login). Mendukung `?mine=true` (wajib login) dan `?search=keyword`.
+- `GET /api/samples/:id` — Detail 1 audio sample (berisi `file_url` dan `base_note`).
+- `POST /api/samples` — Upload file audio baru (**requires login**, `multipart/form-data`):
+  - `audio`: file `.mp3` atau `.wav` (maks 5 MB)
+  - `name`: nama instrumen/suara (1–80 karakter)
+  - `base_note`: nada dasar file audio, default `C4` (contoh: `C4`, `A3`, `F#4`)
+  - `description`: deskripsi opsional
+  - `is_public`: `true` atau `false` (default `true`)
+- `PUT /api/samples/:id` — Edit metadata sample milik sendiri (**requires login**).
+- `DELETE /api/samples/:id` — Hapus sample milik sendiri dari database & Supabase Storage (**requires login**).
+
 ---
 
 ## 3. Running the Server
